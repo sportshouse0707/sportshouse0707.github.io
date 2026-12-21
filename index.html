@@ -1,11 +1,978 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sports House</title><link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0B2545"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sports House">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<style>html,body{margin:0;height:100%;background:#0B2545}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#0B2545}
-#l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#D4A82F;font:700 16px Arial}#l img{width:110px;border-radius:24px;margin-bottom:14px}</style></head>
-<body><div id="l"><img src="icon-192.png" alt="">Loading…</div>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbyqMO8XisrjF9t8zZ7zbdBJxfdZE4VtkXHH0zTjJqyuD-dWOxqHP-1VrRSAudBx8zoFUg/exec" allow="clipboard-write" onload="document.getElementById('l').style.display='none'"></iframe>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sports House</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sports House">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2545;--gold:#D4A82F;--bg:#EEF1F5;--card:#fff;--text:#1D2733;--muted:#6B7785;--line:#DDE2EA;--red:#C0392B;--green:#1E8449}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,'Noto Sans Malayalam',system-ui,sans-serif;font-size:15px}
+.top{background:var(--navy);padding:10px 14px 0;position:sticky;top:0;z-index:5}
+.top .row{display:flex;align-items:center;justify-content:space-between}
+.top img{height:44px}
+.who{color:#C9D3E0;font-size:12px;text-align:right}
+.who b{color:#fff;display:block;font-size:13px}
+.who a{color:var(--gold);text-decoration:none;font-size:11px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid #2C4466;color:#C9D3E0;background:transparent;border-radius:18px;padding:7px 13px;font:600 13px Montserrat;white-space:nowrap}
+.tab.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.goldbar{height:3px;background:var(--gold)}
+main{padding:12px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(11,37,69,.06)}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--navy);letter-spacing:.3px}
+.ml{font-family:'Noto Sans Malayalam',sans-serif;font-weight:400;color:var(--muted);font-size:12px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:600 17px Montserrat;color:var(--text);background:#fff}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font:800 15px Montserrat;background:var(--navy);color:#fff;margin-top:14px}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.line{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.small{padding:9px 12px;font-size:13px;width:auto;margin:0}
+.btn:disabled{opacity:.5}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg button{padding:12px 4px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font:800 13px Montserrat;color:var(--navy)}.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;font-weight:700}
+.chk input{width:22px;height:22px;accent-color:var(--navy)}
+.pill{display:inline-block;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:700;background:var(--bg);color:var(--navy)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px}
+.kpi small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.kpi b{font-size:18px;color:var(--navy)}
+.drawer{background:var(--navy);color:#fff}
+.drawer h3{color:var(--gold)}
+.drawer .kpi div{background:#13335C}
+.drawer .kpi b{color:#fff}
+.drawer .kpi small{color:#C9D3E0}
+.list .it{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.list .it:last-child{border-bottom:0}
+.it .l{font-size:13px}
+.it .l small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.it .r{text-align:right;font-weight:800;color:var(--navy);white-space:nowrap}
+.del{border:0;background:none;color:var(--red);font-size:12px;font-weight:700;padding:4px 0 0}
+.day{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 4px}
+.netrow{display:grid;grid-template-columns:62px 1fr 1fr 64px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.netrow input{padding:9px;font-size:15px}
+.netrow.pend{background:#FFF8E6;margin:0 -14px;padding:6px 14px}
+.diff-bad{color:var(--red);font-weight:800}.diff-ok{color:var(--green);font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(11,37,69,.55);display:none;align-items:flex-start;justify-content:center;z-index:20;padding-top:40px;overflow:auto}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:30;max-width:90%;text-align:center}
+#toast.err{background:var(--red)}
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--navy);padding:24px}
+.login img{width:260px;max-width:80%}
+.login input{text-align:center;letter-spacing:12px;font-size:26px;margin-top:26px;max-width:260px}
+.login .btn{max-width:260px}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+.hidden{display:none!important}
+.loading{opacity:.55;pointer-events:none}
+.net{position:fixed;top:0;left:0;right:0;z-index:50;padding:8px 12px;font-size:13px;font-weight:700;text-align:center}
+.net.off{background:#F6D365;color:#3a2a00}.net.wait{background:#FFE9B0;color:#3a2a00}.net.ok{background:#2E9E5B;color:#fff}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <img src="logo.jpg" alt="Sports House">
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+  <button class="btn gold" onclick="doLogin()">ENTER</button>
+  <div class="hint" style="color:#C9D3E0">PIN നൽകുക</div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <div class="row"><img src="logo.jpg" alt="Sports House"><div class="who"><b id="uname"></b><span id="urole"></span><br><a href="#" onclick="myPin();return false">PIN</a> · <a href="#" onclick="logout();return false">Logout</a></div></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="goldbar"></div>
+  <main id="main"></main>
+</div>
+
+<div class="modal" id="vatModal"><div class="sheet">
+  <h3 style="margin:0 0 6px;color:var(--navy)">VAT / NON VAT <span class="ml">തിരിക്കുക</span></h3>
+  <div class="hint">Total: <b id="vmTotal"></b></div>
+  <div class="two"><div><label>VAT</label><input id="vmVat" type="number" inputmode="decimal" oninput="vmCalc('v')" onfocus="this.select()"></div>
+  <div><label>NON VAT</label><input id="vmNon" type="number" inputmode="decimal" oninput="vmCalc('n')" onfocus="this.select()"></div></div>
+  <div class="hint">Type either one — the other fills itself. ഒന്ന് അടിച്ചാൽ മറ്റേത് തനിയെ വരും.</div>
+  <button class="btn" onclick="vmOk()">OK</button>
+  <div class="two"><button class="btn line" onclick="vmCancel()">ALL VAT</button><button class="btn line" onclick="$('vmVat').value=0;vmCalc();vmOk()">ALL NON VAT</button></div>
+</div></div>
+
+<div id="toast"></div>
+<div id="netBar" class="net" style="display:none"></div>
+
+<script>
+var PIN = null, S = null, TAB = null, VSPLIT = null, PMODE = 'BANK';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function money(v){ var n=Number(v)||0; return n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}); }
+function toast(msg, err){ var t=$('toast'); t.textContent=msg; t.className=err?'err':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';}, err?4500:2200); }
+function store(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* ---------- talking to the server (works inside Apps Script AND from the installed app) ---------- */
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyqMO8XisrjF9t8zZ7zbdBJxfdZE4VtkXHH0zTjJqyuD-dWOxqHP-1VrRSAudBx8zoFUg/exec';
+var IN_GAS = (typeof google!=='undefined' && google.script && google.script.run);
+var QUEUEABLE = {saveSale:1, savePurchase:1, saveExpense:1, saveCreditor:1, saveCashout:1, saveOwed:1, saveBuyer:1};
+function newCid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); }
+function rawCall(action, payload, ok, fail){
+  if(IN_GAS){
+    google.script.run.withSuccessHandler(function(res){ ok(JSON.parse(res)); }).withFailureHandler(function(e){ fail(e); }).api(PIN, action, payload||{});
+    return;
+  }
+  var ctl = (typeof AbortController!=='undefined') ? new AbortController() : null, tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 30000);
+  fetch(EXEC_URL, {method:'POST', body: JSON.stringify({pin:PIN, action:action, payload:payload||{}}), signal: ctl?ctl.signal:undefined})
+    .then(function(r){ return r.text(); })
+    .then(function(t){ clearTimeout(tm); var r; try{ r=JSON.parse(t); }catch(e){ throw new Error('bad reply'); } ok(r); })
+    .catch(function(e){ clearTimeout(tm); fail(e); });
+}
+function call(action, payload, done, opts){
+  opts = opts||{};
+  payload = payload||{};
+  if(QUEUEABLE[action] && !payload._cid) payload._cid = newCid();
+  if(QUEUEABLE[action] && !IN_GAS && navigator.onLine===false){ queueAdd(action, payload); return; }
+  if(!opts.quiet) document.body.classList.add('loading');
+  rawCall(action, payload, function(r){
+    document.body.classList.remove('loading');
+    if(!r.ok){ if(/PIN/.test(r.error) && action!=='login'){ logout(); } if(!opts.quiet) toast(r.error, true); opts.fail&&opts.fail(r.error); return; }
+    done && done(r.data, r.user);
+  }, function(e){
+    document.body.classList.remove('loading');
+    if(QUEUEABLE[action] && !IN_GAS){ queueAdd(action, payload); return; }
+    if(!opts.quiet) toast(navigator.onLine===false ? '📵 No network — this needs network' : 'Network problem. Try again.', true);
+    opts.fail&&opts.fail('net');
+  });
+}
+
+/* ---------- offline queue: entries wait on the phone and go when network comes ---------- */
+function queueGet(){ try{ return JSON.parse(load('sh_queue')||'[]'); }catch(e){ return []; } }
+function queueSet(q){ store('sh_queue', q.length?JSON.stringify(q):null); netBanner(); }
+function queueAdd(action, payload){
+  var q=queueGet(); q.push({action:action, payload:payload, pin:PIN, at:new Date().toISOString()}); queueSet(q);
+  toast('📵 Saved on this phone ✓ — will send when network comes');
+  try{ show(TAB); }catch(e){}
+}
+var FLUSHING=false;
+function queueFlush(){
+  var q=queueGet(); if(FLUSHING || !q.length || navigator.onLine===false) return;
+  FLUSHING=true; var sent=0, bad=[];
+  (function next(){
+    var q2=queueGet(); if(!q2.length){ FLUSHING=false; if(sent){ netBanner('sent', sent); refresh(null, true); } return; }
+    var it=q2[0], keepPin=PIN; PIN=it.pin||PIN;
+    rawCall(it.action, it.payload, function(r){
+      PIN=keepPin;
+      var q3=queueGet(); q3.shift();
+      if(r.ok) sent++; else bad.push(it.action+': '+r.error);
+      queueSet(q3);
+      if(!r.ok) toast('Could not save one waiting entry — '+r.error, true);
+      next();
+    }, function(){ PIN=keepPin; FLUSHING=false; netBanner(); });
+  })();
+}
+function netBanner(state, n){
+  var b=$('netBar'); if(!b) return;
+  var q=queueGet().length;
+  if(state==='sent'){ b.className='net ok'; b.textContent='✓ Network back — '+n+' entr'+(n>1?'ies':'y')+' sent'; b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; setTimeout(function(){ netBanner(); }, 4000); return; }
+  if(navigator.onLine===false){ b.className='net off'; b.textContent='📵 NO NETWORK — entries will be saved on this phone'+(q?' · '+q+' waiting':''); b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; return; }
+  if(q){ b.className='net wait'; b.textContent='⏳ '+q+' entr'+(q>1?'ies':'y')+' waiting · sending…'; b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; return; }
+  b.style.display='none'; document.body.style.paddingTop='';
+}
+window.addEventListener('online', function(){ netBanner(); queueFlush(); });
+window.addEventListener('offline', function(){ netBanner(); });
+setInterval(queueFlush, 30000);
+
+function doLogin(){
+  var p = $('pin').value.trim(); if(p.length<4){ toast('Enter PIN', true); return; }
+  PIN = p;
+  call('login', {}, function(d){ store('sh_pin', p); start(); });
+}
+function logout(){ PIN=null; store('sh_pin',null); store('sh_state',null); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pin').value=''; }
+
+var MONTH = null;
+function applyState(d){ S=d; MONTH=d.month.mk||d.month; $('uname').textContent=d.name; $('urole').textContent=({OWNER:'ADMIN',BUYER:'PARTNER',PARTNER:'PARTNER',STAFF:'STAFF'})[d.role]||d.role; buildTabs(); show(TAB); }
+function start(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  var c=null; try{ c=JSON.parse(load('sh_state')||'null'); }catch(e){}
+  if(c && c.pin===PIN && c.data){ applyState(c.data); MONTH=null; refresh(null, true); }   // show last saved screen at once, update quietly
+  else refresh();
+  netBanner(); queueFlush();
+}
+function refresh(cb, quiet){
+  var curMonth = S && S.month ? (S.month.mk||S.month) : null, wantMonth = MONTH;
+  call('state', {month: MONTH}, function(d){
+    var thisMonth = !wantMonth || (d.month && (d.month.mk||d.month)) === (d.today||'').slice(0,7);
+    if(thisMonth){ try{ store('sh_state', JSON.stringify({pin:PIN, data:d})); }catch(e){} }
+    var typing = quiet && document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if(typing){ S=d; MONTH=d.month.mk||d.month; return; }   // do not wipe what the user is typing
+    applyState(d); cb&&cb();
+  }, {quiet:!!quiet});
+}
+
+var TABS = {
+  STAFF:[['sale','Sale'],['purchase','Purchase'],['expense','Expense'],['cashout','Cash out'],['list','Entries'],['report','Report']],
+  OWNER:[['net','Net Bank'],['sale','Sale'],['purchase','Purchase'],['expense','Expense'],['cashout','Cash out'],['list','Entries'],['team','Purchase team'],['more','Month / Partners']],
+  BUYER:[['buyer','Purchase'],['netview','Net Bank'],['list','Entries'],['report','Report'],['monthview','Month / Partners']],
+  PARTNER:[['report','Report']]
+};
+function has(p){ return S.role==='OWNER' || (S.perms||[]).indexOf(p)>=0; }
+function tabsFor(){
+  var t = (TABS[S.role]||[]).slice();
+  if(S.role==='OWNER') return t;
+  if(has('NET')){ var i=t.map(function(x){return x[0];}).indexOf('netview'); if(i>=0) t[i]=['net','Net Bank']; else t.push(['net','Net Bank']); }
+  if((has('STOCK')||has('PARTNERS')) && !t.some(function(x){return x[0]==='monthview';})) t.push(['monthview','Month / Partners']);
+  return t;
+}
+function buildTabs(){
+  var t = tabsFor(); if(!TAB || !t.some(function(x){return x[0]===TAB;})) TAB = t[0][0];
+  $('tabs').innerHTML = t.map(function(x){ return '<button class="tab'+(x[0]===TAB?' on':'')+'" onclick="show(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
+}
+function show(t){ TAB=t; buildTabs(); $('main').innerHTML = (VIEWS[t]||function(){return '';})(); if(AFTER[t]) AFTER[t](); window.scrollTo(0,0); }
+
+function bankCard(){
+  var b=S.bankNow; if(!b) return '';
+  return '<div class="card drawer"><h3>BANK · '+esc((S.month&&S.month.title)||'THIS MONTH')+' <span class="ml" style="color:#C9D3E0">ഈ മാസം (0-ൽ തുടങ്ങും)</span></h3><div class="kpi">'+
+    '<div><small>NET BANK IN</small><b>'+money(b.received)+'</b></div><div><small>PAID FROM BANK</small><b>'+money(b.paid)+'</b></div></div>'+
+    '<div class="hint" style="color:#C9D3E0">IN − PAID = '+money(b.balance)+' (minus is OK — bank + counter are added together in the month BALANCE)</div>'+
+    (b.pendingGross?'<div class="hint" style="color:#C9D3E0">+ about '+money(b.pendingGross)+' still to come (net bank not entered)</div>':'')+
+    ((b.items&&b.items.length)?'<button class="btn small line" style="margin-top:10px;color:#fff;background:transparent;border:1px solid #C9D3E0;width:100%" onclick="var e=$(\'bnkDet\');e.classList.toggle(\'hidden\');this.textContent=e.classList.contains(\'hidden\')?\'WHAT WAS PAID? എന്തിനൊക്കെ ▾\':\'HIDE ▴\'">WHAT WAS PAID? എന്തിനൊക്കെ ▾</button>'+
+      '<div id="bnkDet" class="hidden" style="margin-top:10px;font-size:13px;color:#E6ECF3">'+b.items.map(function(i){ return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span>'+i.date.split('-').reverse().slice(0,2).join('/')+' · '+esc(i.what)+(i.note&&i.note!=='imported'?' <small>('+esc(i.note)+')</small>':'')+'</span><span>'+money(i.amount)+'</span></div>'; }).join('')+
+      '<div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:800"><span>= PAID FROM BANK</span><span>'+money(b.paid)+'</span></div></div>':'')+'</div>';
+}
+function drawerCard(){
+  if(!S.drawer) return '';
+  var d=S.drawer;
+  return '<div class="card drawer"><h3>COUNTER CASH <span class="ml" style="color:#C9D3E0">കൗണ്ടർ കാഷ്</span></h3><div class="kpi">'+
+    '<div><small>IN DRAWER (should be)</small><b>'+money(d.drawer)+'</b></div>'+
+    '<div><small>CAN TAKE (excluding '+money(d.float)+')</small><b>'+money(d.available)+'</b></div></div>'+
+    '<button class="btn small line" style="margin-top:10px;color:#fff;background:transparent;border:1px solid #C9D3E0;width:100%" onclick="var e=$(\'drwDet\');e.classList.toggle(\'hidden\');this.textContent=e.classList.contains(\'hidden\')?\'HOW? എങ്ങനെ വന്നു ▾\':\'HIDE ▴\'">HOW? എങ്ങനെ വന്നു ▾</button>'+
+    '<div id="drwDet" class="hidden" style="margin-top:10px;font-size:13px;color:#E6ECF3">'+drawerLines(d)+'</div></div>';
+}
+function drawerLines(d){
+  var L=function(a,b,bold){ return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.12)'+(bold?';font-weight:800':'')+'"><span>'+a+'</span><span>'+b+'</span></div>'; };
+  var h=L('FIXED FLOAT (always in drawer)', money(d.float));
+  if(Number(d.extra)) h+=L('EXTRA (start)', money(d.extra));
+  h+=L('+ CASH SALES (from '+String(d.start).split('-').reverse().join('/')+')', money(d.cash));
+  h+=L('− TAKEN FROM COUNTER', '− '+money(d.out));
+  (d.items||[]).forEach(function(i){ h+='<div style="display:flex;justify-content:space-between;padding:3px 0 3px 12px;color:#C9D3E0"><span>'+i.date.split('-').reverse().slice(0,2).join('/')+' · '+esc(i.what)+(i.note&&i.note!=='imported'?' <small>('+esc(i.note)+')</small>':'')+'</span><span>'+money(i.amount)+'</span></div>'; });
+  h+=L('= IN DRAWER', money(d.drawer), true);
+  h+=L('CAN TAKE = IN DRAWER − '+money(d.float), money(d.available), true);
+  return h;
+}
+function dateField(id){ var d=S.entryDate||S.today, late=d!==S.today;
+  return '<label>DATE'+(late?' <span style="color:#B7791F;font-weight:800">· after 12 midnight → '+d.split('-').reverse().slice(0,2).join('/')+' (yesterday)</span>':'')+'</label><input id="'+id+'" type="date" value="'+d+'" max="'+S.today+'">'; }
+function amt(id, label, ph){ return '<label>'+label+'</label><input id="'+id+'" type="number" inputmode="decimal" step="0.01" min="0" placeholder="'+(ph||'0')+'">'; }
+function saleTot(){ var e=$('sTot'); if(!e) return; var t=(Number(val('sCash'))||0)+(Number(val('sBank'))||0); e.textContent=money(Math.round(t*100)/100); }
+document.addEventListener('input', function(ev){ if(ev.target && (ev.target.id==='sCash'||ev.target.id==='sBank')) saleTot(); });
+function val(id){ var e=$(id); return e?e.value.trim():''; }
+
+var VIEWS = {
+  sale: function(){
+    return drawerCard()+'<div class="card"><h3>DAILY SALE <span class="ml">ദിവസത്തെ സെയിൽസ്</span></h3>'+dateField('sDate')+
+      '<div class="two"><div>'+amt('sCash','CASH')+'</div><div>'+amt('sBank','BANK (machine)')+'</div></div>'+
+      '<div id="sTotBox" style="display:flex;justify-content:space-between;align-items:center;background:#EEF1F5;border-radius:10px;padding:10px 12px;margin-top:10px"><b>TOTAL SALE <span class="ml">ആകെ</span></b><b id="sTot" style="font-size:22px">0</b></div>'+
+      '<div class="hint" id="sInfo"></div><button class="btn" onclick="saveSale()">SAVE</button></div>';
+  },
+  purchase: function(){
+    var parties = (S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
+    var sup = (S.suppliers||[]).filter(function(o){return o.balance;}).map(function(o){ return '<div class="it"><div class="l">'+esc(o.name)+'</div><div class="r">'+money(o.balance)+'</div></div>'; }).join('');
+    return (S.role==='OWNER'?bankCard():'')+pendingCard()+drawerCard()+purchVatCard()+'<div class="card"><h3>PURCHASE <span class="ml">പർച്ചേസ്</span></h3>'+dateField('pDate')+
+      amt('pTotal','TOTAL AMOUNT')+
+      '<div id="pSplitInfo" class="chk" onclick="openVat()"><span class="pill" id="pSplitPill">ALL VAT</span><span style="font-size:13px">Tap to split VAT / NON VAT</span></div>'+
+      '<label>SUPPLIER (optional, needed for credit)</label>'+supSel('pParty','mixCalc()')+'<datalist id="parties">'+parties+'</datalist>'+
+      (S.role==='STAFF' ? '<label>PAID BY <span class="ml">പൈസ എങ്ങനെ</span></label><div class="seg" id="pMode"><button data-m="COUNTER" class="on" onclick="setMode(this)">COUNTER CASH</button><button data-m="CREDIT" onclick="setMode(this)">CREDIT</button></div>' :
+      '<label>PAID BY <span class="ml">പൈസ എങ്ങനെ</span></label><div class="seg" id="pMode">'+
+        '<button data-m="BANK" class="on" onclick="setMode(this)">BANK</button><button data-m="COUNTER" onclick="setMode(this)">COUNTER</button><button data-m="CREDIT" onclick="setMode(this)">CREDIT</button><button data-m="PERSON" onclick="setMode(this)">OWN MONEY</button><button data-m="MIX" onclick="setMode(this)" style="grid-column:1/-1">MIXED / 2 PERSONS — ONE BILL (ഒരു ബില്ല്)</button></div>'+mixBox(true))+
+      '<div id="pCtrBox" class="hidden"><label>AMOUNT FROM COUNTER (if part only, rest = bank)</label><input id="pCtrAmt" type="number" inputmode="decimal" placeholder="full amount"></div>'+
+      '<div id="pWhoBox" class="hidden"><label>WHOSE MONEY</label><input id="pWho" list="teamNames" style="text-transform:uppercase"><datalist id="teamNames">'+(S.team||[]).map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist></div>'+
+      '<div class="hint" id="pModeHint">'+(S.role==='STAFF'?'Paid from counter cash — counter balance will reduce.':'Paid from bank.')+'</div>'+
+      '<label>NOTE (optional)</label><input id="pNote" type="text" style="font-size:15px">'+
+      '<button class="btn" onclick="savePurchase()">SAVE PURCHASE</button></div>'+
+      '<div class="card"><h3>PAY SUPPLIER <span class="ml">സപ്ലയർക്ക് കൊടുത്തത്</span></h3>'+dateField('crDate')+
+      '<label>SUPPLIER</label>'+supSel('crParty','')+
+      amt('crAmt','AMOUNT PAID')+(S.role==='STAFF'?'<div class="hint" style="font-weight:700;color:var(--navy)">PAID FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></div>':counterBlock('cr'))+'<button class="btn" onclick="saveCreditor()">SAVE PAYMENT</button></div>'+
+      supplierCard();
+  },
+  expense: function(){
+    var opts = (S.categories||[]).map(function(c){ return '<option value="'+esc(c.name)+'">'; }).join('');
+    return pendingCard('EXP')+drawerCard()+kuriView()+'<div class="card"><h3>EXPENSE <span class="ml">ചിലവ്</span></h3>'+dateField('eDate')+
+      '<label>NAME</label><select id="eSel" onchange="$(\'eNewBox\').classList.toggle(\'hidden\', this.value!==\'__NEW\');catChanged()"><option value="">— choose —</option>'+
+        (S.categories||[]).map(function(c){ return c.name; }).sort().map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('')+
+        '<option value="__NEW">+ NEW NAME (not in list)</option></select>'+
+      '<div id="eNewBox" class="hidden"><input id="eCat" type="text" placeholder="NEW EXPENSE NAME" style="text-transform:uppercase;margin-top:6px" oninput="catChanged()"></div><datalist id="cats">'+opts+'</datalist>'+
+      amt('eAmt','AMOUNT')+'<label>NOTE (optional)</label><input id="eNote" type="text" style="font-size:15px">'+
+      (S.role==='STAFF'?'<div class="hint" style="font-weight:700;color:var(--navy)">PAID FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></div>':'<label>PAID FROM <span class="ml">എവിടെ നിന്ന്</span></label><div class="seg" id="eMode"><button data-m="SHOP" class="on" onclick="setEMode(this)">SHOP BANK / COUNTER</button><button data-m="PERSON" onclick="setEMode(this)">OWN MONEY സ്വന്തം പൈസ</button></div>'+'<div id="eShop">'+counterBlock('e')+'<div class="hint" id="eAuto"></div></div>'+'<div id="ePerson" class="hidden">'+whoField('eWho')+'<div class="hint">Shop will owe this money back to that person (shows in OWN MONEY / PAY BACK). Bank and counter will not change.</div></div>')+'<button class="btn" onclick="saveExpense()">SAVE</button>'+
+      '<div class="hint">Tip: tap the 🎤 on your keyboard to speak instead of typing.</div></div>'+
+      (S.role==='OWNER' ? renameCard() : '');
+  },
+  cashout: function(){
+    var opts = (S.reasons||[]).map(function(r){ return '<option>'+esc(r)+'</option>'; }).join('');
+    return drawerCard()+'<div class="card"><h3>CASH TAKEN FROM COUNTER <span class="ml">കൗണ്ടറിൽ നിന്ന് എടുത്തത്</span></h3>'+dateField('cDate')+
+      '<label>FOR</label><select id="cReason">'+opts+'</select>'+amt('cAmt','AMOUNT')+
+      '<label>NOTE (optional)</label><input id="cNote" type="text" style="font-size:15px">'+
+      '<div class="hint">Only reduces counter cash. Not added to expenses.</div><button class="btn" onclick="saveCashout()">SAVE</button></div>';
+  },
+  list: function(){
+    var e = S.role==='STAFF' ? groupBills(S.entries||[]) : (S.entries||[]), h = (S.role==='BUYER'?'<div class="hint" style="text-align:center;margin:0 0 8px">👁 VIEW ONLY</div>':'')+monthPicker()+drawerCard()+'<div class="card list"><h3>ENTRIES · '+esc(S.month.title||'')+'</h3>';
+    if(!e.length) h += '<div class="hint">No entries yet.</div>';
+    var last='';
+    e.forEach(function(x){
+      if(x.date!==last){ h+='<div class="day">'+x.date.split('-').reverse().join('/')+'</div>'; last=x.date; }
+      h += '<div class="it"><div class="l">'+describe(x)+'<small>'+esc(x.by)+(x.note?' · '+esc(x.note):'')+'</small>'+
+        (canDelete(x)?'<button class="del" onclick="delEntry('+x.id+')">Delete</button>':'')+'</div><div class="r">'+entryAmount(x)+'</div></div>';
+    });
+    return h+'</div>';
+  },
+  net: function(){
+    var m = S.month, h = bankCard()+monthPicker();
+    h += '<div class="card"><h3>BANK · '+esc(m.title)+'</h3><div class="kpi">'+
+      '<div><small>BANK (gross)</small><b>'+money(m.bank)+'</b></div><div><small>NET BANK received</small><b>'+money(m.net)+'</b></div>'+
+      '<div><small>COMMISSION</small><b>'+money(m.commission)+'</b></div><div><small>COMMISSION %</small><b>'+m.commPct+'%</b></div></div>'+
+      (m.pendingNet?'<div class="hint" style="color:#B7791F;font-weight:700;margin-top:10px">'+m.pendingNet+' day(s) net bank pending</div>':'')+'</div>';
+    h += '<div class="card"><h3>ENTER NET BANK <span class="ml">ബാങ്കിൽ കയറിയത്</span></h3><div class="netrow" style="font-weight:800;color:var(--muted);font-size:11px"><span>DAY</span><span>GROSS</span><span>NET BANK</span><span>COMM.</span></div>';
+    m.daily.forEach(function(d){
+      if(d.date > S.today) return;
+      var pend = d.net==null && Number(d.bank)>0;
+      if(d.bank==null && d.net==null && d.date!==S.today) return;
+      h += '<div class="netrow'+(pend?' pend':'')+'"><b>'+d.day+'</b><span>'+(d.bank==null?'–':money(d.bank))+'</span>'+
+        '<input type="number" inputmode="decimal" step="0.01" data-date="'+d.date+'" data-bank="'+(d.bank||0)+'" value="'+(d.net==null?'':d.net)+'" oninput="netCalc(this)">'+
+        '<span class="nc">'+(d.comm==null?'':money(d.comm))+'</span></div>';
+    });
+    return h+'<button class="btn" onclick="saveNet()">SAVE ALL</button></div>';
+  },
+  report: function(){
+    var h=monthPicker()+reportBody(S.report||{}, false);
+    if(S.lastReport && S.lastReport.hasReport) h+='<button class="btn line" style="margin-top:6px;border:2px solid var(--gold)" onclick="var e=$(\'lastRep\');e.classList.toggle(\'hidden\');this.innerHTML=e.classList.contains(\'hidden\')?\'LAST MONTH REPORT · '+esc(S.lastReport.title)+' ▾\':\'HIDE LAST MONTH ▴\';if(!e.classList.contains(\'hidden\'))e.scrollIntoView({behavior:\'smooth\'})">LAST MONTH REPORT · '+esc(S.lastReport.title)+' ▾</button>'+
+      '<div id="lastRep" class="hidden" style="margin-top:10px">'+reportBody(S.lastReport, true)+'</div>';
+    return h;
+  },
+  netview: function(){
+    var m = S.month, h = '<div class="hint" style="text-align:center;margin:0 0 8px">👁 VIEW ONLY</div>'+bankCard()+monthPicker();
+    h += '<div class="card"><h3>BANK · '+esc(m.title)+'</h3><div class="kpi">'+
+      '<div><small>BANK (gross)</small><b>'+money(m.bank)+'</b></div><div><small>NET BANK received</small><b>'+money(m.net)+'</b></div>'+
+      '<div><small>COMMISSION</small><b>'+money(m.commission)+'</b></div><div><small>COMMISSION %</small><b>'+m.commPct+'%</b></div></div>'+
+      (m.pendingNet?'<div class="hint" style="color:#B7791F;font-weight:700;margin-top:10px">'+m.pendingNet+' day(s) net bank pending</div>':'')+'</div>';
+    h += '<div class="card"><h3>DAILY NET BANK</h3><div class="netrow" style="font-weight:800;color:var(--muted);font-size:11px"><span>DAY</span><span>GROSS</span><span>NET BANK</span><span>COMM.</span></div>';
+    m.daily.forEach(function(d){
+      if(d.date > S.today || (d.bank==null && d.net==null)) return;
+      h += '<div class="netrow'+(d.net==null && Number(d.bank)>0?' pend':'')+'"><b>'+d.day+'</b><span>'+(d.bank==null?'–':money(d.bank))+'</span><span>'+(d.net==null?'–':money(d.net))+'</span><span>'+(d.comm==null?'':money(d.comm))+'</span></div>';
+    });
+    return h+'</div>';
+  },
+  monthview: function(){
+    var i=S.info||{}, m=S.month;
+    function row(a,b){ return '<div class="it"><div class="l">'+a+'</div><div class="r">'+b+'</div></div>'; }
+    var stockCard = has('STOCK') ? stockEditCard() : '<div class="card list"><h3>STOCK · '+esc(m.title)+' <span class="ml">സ്റ്റോക്ക്</span></h3>'+
+      row('OPENING STOCK', m.openingStock==null?'–':money(m.openingStock))+row('CLOSING STOCK', m.closingStock==null?'–':money(m.closingStock))+
+      row('LAST MONTH BALANCE', money(m.lastBalance))+row('BALANCE', '<b>'+money(m.balance)+'</b>')+'</div>';
+    return (has('STOCK')||has('PARTNERS')?'':'<div class="hint" style="text-align:center;margin:0 0 8px">👁 VIEW ONLY</div>')+monthPicker()+
+      stockCard+(has('PARTNERS')?partnerCard():'')+withdrawList()+
+      '<div class="card"><button class="btn gold" onclick="openPdf(this)">FULL REPORT (PDF)</button></div>';
+  },
+  team: function(){ return owedCard() + supplierCard(); },
+  check: function(){
+    var c = S.check||[], h='<div class="card list"><h3>PURCHASE CHECK <span class="ml">ഒത്തുനോക്കൽ</span></h3><div class="hint">Buyer total vs purchase entered for the same date. Only you can see this.</div>';
+    if(!c.length) h+='<div class="hint">No buyer entries yet.</div>';
+    c.forEach(function(o){
+      var cls = o.ok?'diff-ok':(o.diff===0?'diff-ok':'diff-bad');
+      h += '<div class="it"><div class="l"><b>'+o.date.split('-').reverse().join('/')+'</b> · '+esc(o.buyers)+
+        '<small>Buyer: '+money(o.buyerTotal)+' · Entered: '+money(o.purchase)+'</small></div><div class="r"><span class="'+cls+'">'+(o.diff===0?'MATCH':money(o.diff))+'</span><br>'+
+        '<button class="btn small '+(o.ok?'line':'gold')+'" style="margin-top:6px" onclick="markCheck(\''+o.date+'\','+(!o.ok)+')">'+(o.ok?'OK ✓':'Mark OK')+'</button></div></div>';
+    });
+    return h+'</div>';
+  },
+  more: function(){
+    var i = S.info||{}, m=S.month;
+    var parties = (S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
+    return monthPicker()+
+stockEditCard()+
+      peopleCard()+accessCard()+pinCard()+dayEndCard()+chittyCard()+partnerCard()+withdrawList()+
+      '<div class="card"><h3>SHARE ON WHATSAPP <span class="ml">വാട്സാപ്പിൽ അയക്കാൻ</span></h3>'+
+      '<button class="btn gold" onclick="sharePdf(this)">📄 '+esc(m.title)+' PDF → WHATSAPP</button>'+
+      '<div class="hint">Makes the month report PDF and opens WhatsApp to send the link. Anyone you send the link to can open it.</div></div>'+
+      '<div class="card"><h3>PARTNERS</h3>'+
+      '<button class="btn line" onclick="call(\'syncPartners\',{},function(r){toast(r)})">UPDATE PARTNER SHEET NOW</button>'+
+      '<button class="btn gold" onclick="if(confirm(\'Email '+esc(m.title)+' PDF to the shop email now?\'))call(\'sendPdf\',{month:MONTH},function(r){toast(r)})">EMAIL '+esc(m.title)+' PDF NOW</button>'+
+      '<div class="hint">Every month on the 2nd, last month\'s PDF is emailed automatically.</div>'+
+      (S.sheetUrl?'<a class="btn line" style="display:block;text-align:center;text-decoration:none" href="'+S.sheetUrl+'" target="_blank">OPEN FULL SHEET</a>':'')+
+      (S.partnerUrl?'<a class="btn line" style="display:block;text-align:center;text-decoration:none" href="'+S.partnerUrl+'" target="_blank">OPEN PARTNER SHEET</a>':'')+
+      '</div>';
+  },
+  buyer: function(){
+    if(S.role!=='BUYER') return VIEWS_buyerOwner();
+    return rejectedCard() + (has('OKBILL')?pendingCard()+pendingCard('EXP'):'') + purchVatCard() + buyerPurchaseCard() + buyerExpCard() + myPurchaseList() + buyerPayCard() + supplierCard() + owedView();
+  }
+};
+function purchVatCard(){
+  var m=S.month||{}, r=S.report||{}, v, n, t, ttl;
+  if(m.vat!=null && m.nonvat!=null){ v=m.vat; n=m.nonvat; t=m.purchaseTotal!=null?m.purchaseTotal:v+n; ttl=m.title; }
+  else if(r.purchaseVat!=null){ v=r.purchaseVat; n=r.purchaseNonVat; t=r.purchase!=null?r.purchase:v+n; ttl=r.title; }
+  else return '';
+  function box(l,x,c){ return '<div style="flex:1;background:'+c+';border-radius:10px;padding:8px 6px;text-align:center"><div style="font-size:11px;font-weight:700;opacity:.75">'+l+'</div><div style="font-size:18px;font-weight:800">'+money(x)+'</div></div>'; }
+  return '<div class="card"><h3>THIS MONTH PURCHASE <span class="ml">ഈ മാസത്തെ പർച്ചേസ്</span>'+(ttl?' <small style="opacity:.6">'+esc(ttl)+'</small>':'')+'</h3>'+
+    '<div style="display:flex;gap:8px">'+box('VAT',v,'#E7F0FB')+box('NON VAT',n,'#FBF3DF')+box('TOTAL ആകെ',t,'#EEF1F5')+'</div></div>';
+}
+function VIEWS_buyerOwner(){ return ''; }
+var AFTER_BUYER=false;
+function buyerPurchaseCard(){
+  var parties=(S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
+  var team=(S.team||[]).map(function(n){ return '<option'+(n===S.name?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+  return '<div class="card"><h3>PURCHASE <span class="ml">പർച്ചേസ്</span></h3>'+dateField('pDate')+amt('pTotal','AMOUNT')+
+    '<div id="pSplitInfo" class="chk" onclick="openVat()"><span class="pill" id="pSplitPill">ALL VAT</span><span style="font-size:13px">Tap to split VAT / NON VAT</span></div>'+
+    '<label>SUPPLIER</label>'+supSel('pParty','mixCalc()')+'<datalist id="parties">'+parties+'</datalist>'+
+    '<label>PAID BY</label><div class="seg" id="pMode" style="grid-template-columns:1fr 1fr"><button data-m="BANK" class="on" onclick="setMode(this)">SHOP BANK</button><button data-m="CREDIT" onclick="setMode(this)">CREDIT</button><button data-m="PERSON" onclick="setMode(this)">OWN MONEY</button><button data-m="MIX" onclick="setMode(this)">MIXED / 2 PERSONS (ഒരു ബില്ല്)</button></div>'+
+    '<div id="pWhoBox" class="hidden">'+whoField('pWho')+'</div>'+mixBox(false)+
+    '<div id="pCtrBox" class="hidden"></div><div class="hint" id="pModeHint">Paid from bank.</div>'+
+    '<label>NOTE (optional)</label><input id="pNote" type="text" style="font-size:15px">'+
+    '<div class="hint">One bill paid by shop bank + own money, or by 2 persons? Choose MIXED / 2 PERSONS. Haneefa kaka checks the bills and presses OK.</div>'+
+    '<button class="btn" onclick="savePurchase()">SAVE PURCHASE</button></div>';
+}
+var XMODE='PERSON';
+function buyerExpCard(){
+  var cats=(S.categories||[]).map(function(c){ return c.name; }).sort().map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('');
+  return '<div class="card"><h3>SHOP EXPENSE <span class="ml">കടയ്ക്കുള്ള ചെലവ്</span></h3>'+
+    '<div class="hint">Plastic bags, keese, rack, parking, small things for the shop. Haneefa kaka will see it and press OK.</div>'+dateField('bxDate')+
+    '<label>NAME</label><select id="bxSel" onchange="$(\'bxNewBox\').classList.toggle(\'hidden\', this.value!==\'__NEW\')"><option value="">— choose —</option>'+cats+'<option value="__NEW">+ NEW NAME (not in list)</option></select>'+
+    '<div id="bxNewBox" class="hidden"><label>NEW NAME</label><input id="bxCat" type="text" style="text-transform:uppercase" placeholder="KEESE / PLASTIC / RACK"></div>'+
+    amt('bxAmt','AMOUNT')+
+    '<label>PAID BY</label><div class="seg" id="bxMode"><button data-x="PERSON" class="on" onclick="setXMode(this)">OWN MONEY</button><button data-x="BANK" onclick="setXMode(this)">SHOP BANK</button></div>'+
+    '<div id="bxWhoBox">'+whoField('bxWho')+'</div>'+
+    '<label>NOTE (optional)</label><input id="bxNote" type="text" style="font-size:15px">'+
+    '<button class="btn" onclick="saveBuyerExp()">SAVE EXPENSE</button></div>';
+}
+function setXMode(b){ XMODE=b.dataset.x; [].forEach.call($('bxMode').children,function(x){x.classList.toggle('on',x===b);}); $('bxWhoBox').classList.toggle('hidden', XMODE!=='PERSON'); }
+function saveBuyerExp(){
+  var sel=val('bxSel'), cat=(sel==='__NEW'?val('bxCat'):sel).toUpperCase().trim(), a=val('bxAmt');
+  if(!cat){ toast('Choose expense name', true); return; }
+  if(!(Number(a)>0)){ toast('Enter amount', true); return; }
+  call('saveExpense', {date:val('bxDate'), category:cat, amount:a, mode:XMODE, person:XMODE==='PERSON'?whoVal('bxWho'):'', note:val('bxNote'), fixId:FIXID}, function(r){ FIXID=''; toast(r); refresh(); });
+}
+var CMODE='BANK';
+function whoField(id){
+  var opts=(S.team||[]).map(function(n){ return '<option value="'+esc(n)+'"'+(n===S.name?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'<option value="__OUT">OUTSIDER (other person)</option>';
+  return '<label>WHOSE MONEY</label><select id="'+id+'" onchange="$(\''+id+'Out\').classList.toggle(\'hidden\', this.value!==\'__OUT\')">'+opts+'</select>'+
+    '<div id="'+id+'Out" class="hidden"><label>OUTSIDER NAME</label><input id="'+id+'Name" type="text" style="text-transform:uppercase" placeholder="Name"></div>';
+}
+function stockEditCard(){
+  var i = S.info||{}, m=S.month;
+  return '<div class="card"><h3>STOCK · '+esc(m.title)+' <span class="ml">സ്റ്റോക്ക്</span></h3><div class="two">'+
+      '<div><label>OPENING STOCK</label><input id="stOpen" type="number" inputmode="decimal" value="'+(i.OPENING_STOCK===undefined?'':i.OPENING_STOCK)+'" placeholder="'+(m.openingStock==null?'':m.openingStock)+'"></div>'+
+      '<div><label>CLOSING STOCK</label><input id="stClose" type="number" inputmode="decimal" value="'+(i.CLOSING_STOCK===undefined?'':i.CLOSING_STOCK)+'"></div></div>'+
+      '<label>LAST MONTH BALANCE (leave empty = automatic)</label><input id="stLast" type="number" inputmode="decimal" value="'+(i.LAST_BALANCE===undefined?'':i.LAST_BALANCE)+'" placeholder="'+money(m.lastBalance)+'">'+
+      '<button class="btn" onclick="saveStock()">SAVE</button>'+
+      '</div>';
+}
+function accessCard(){
+  var us=S.users||[]; if(!us.length) return '';
+  var P=[['NET','Net Bank entry'],['STOCK','Stock & balance'],['PARTNERS','Partner withdraw'],['OKBILL','OK purchase bills'],['DELETE','Delete any entry']];
+  return '<div class="card"><h3>ACCESS <span class="ml">ആർക്ക് എന്ത് ചെയ്യാം</span></h3><div class="hint">Give extra access when you are away. Tick and SAVE. Untick to take it back.</div>'+
+    us.filter(function(u){return u.active && u.role!=='PARTNER';}).map(function(u,k){
+      return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(u.name)+'</b> <small style="color:var(--muted)">'+({BUYER:'PARTNER',PARTNER:'PARTNER',STAFF:'STAFF'})[u.role]+'</small>'+
+        P.map(function(p){ return '<label class="chk" style="margin:6px 0"><input type="checkbox" data-u="'+k+'" value="'+p[0]+'"'+(u.perms.indexOf(p[0])>=0?' checked':'')+'> '+p[1]+'</label>'; }).join('')+
+        '<button class="btn small line" onclick="savePerms('+k+')">SAVE '+esc(u.name)+'</button></div>';
+    }).join('')+'</div>';
+}
+function peopleCard(){
+  var RL={STAFF:'STAFF (shop counter)',BUYER:'PARTNER · purchase team',PARTNER:'PARTNER · report only'};
+  var us=S.users||[];
+  return '<div class="card list"><h3>PEOPLE <span class="ml">ആളുകൾ</span></h3>'+
+    us.map(function(x){ return '<div class="it"><div class="l"><b'+(x.active?'':' style="color:var(--muted);text-decoration:line-through"')+'>'+esc(x.name)+'</b><small>'+(RL[x.role]||x.role)+(x.active?'':' · OFF')+'</small></div><div class="r"><button class="btn small line" style="width:auto;padding:6px 12px'+(x.active?';color:#C0392B;border-color:#C0392B':'')+'" onclick="setActive(\''+esc(x.name)+'\','+(!x.active)+')">'+(x.active?'TURN OFF':'TURN ON')+'</button></div></div>'; }).join('')+
+    '<h3 style="margin-top:16px">ADD NEW PERSON <span class="ml">പുതിയ ആളെ ചേർക്കാൻ</span></h3>'+
+    '<label>NAME</label><input id="nuName" type="text" style="text-transform:uppercase" placeholder="e.g. RASHID">'+
+    '<label>TYPE</label><select id="nuRole"><option value="STAFF">STAFF (shop counter)</option><option value="BUYER">PARTNER · purchase team</option><option value="PARTNER">PARTNER · report only</option></select>'+
+    '<label>PIN (4–8 numbers)</label><input id="nuPin" type="tel" inputmode="numeric" maxlength="8" placeholder="e.g. 5831">'+
+    '<div class="hint">STAFF = like Haneefa kaka · purchase team = like Shafi / Muji · report only = like Sukkoor</div>'+
+    '<button class="btn" onclick="addUser()">ADD PERSON</button>'+
+    '<div class="hint">Someone leaves? Press TURN OFF — they cannot log in, old entries stay.</div></div>';
+}
+function addUser(){
+  var n=val('nuName').toUpperCase().trim(), r=val('nuRole'), p=val('nuPin');
+  if(!n){ toast('Write the name', true); return; } if(!/^\d{4,8}$/.test(p)){ toast('PIN must be 4–8 numbers', true); return; }
+  if(!confirm('Add '+n+' as '+$('nuRole').selectedOptions[0].text+'?\nPIN: '+p)) return;
+  call('addUser',{name:n, role:r, pin:p}, function(m){ toast(m); refresh(); });
+}
+function setActive(name, on){
+  if(!on && !confirm('Turn OFF '+name+'? They will not be able to log in.')) return;
+  call('setActive',{name:name, active:on}, function(m){ toast(m); refresh(); });
+}
+function pinCard(){
+  var us=(S.users||[]).filter(function(u){return u.active;}); if(!us.length) return '';
+  return '<div class="card"><h3>CHANGE PIN <span class="ml">പിൻ മാറ്റാൻ</span></h3><div class="hint">If someone forgets or wants a new PIN. 4–8 numbers.</div>'+
+    '<label>NAME</label><select id="pnName">'+us.map(function(u){ return '<option>'+esc(u.name)+'</option>'; }).join('')+'<option>'+esc(S.name)+'</option></select>'+
+    '<label>NEW PIN</label><input id="pnNew" type="tel" inputmode="numeric" maxlength="8" placeholder="e.g. 4821">'+
+    '<button class="btn small line" style="margin-top:8px" onclick="showPins(this)">👁 SHOW ALL PINs</button><div id="pinList" class="list hidden" style="margin:6px 0"></div>'+
+    '<button class="btn line" onclick="call(\'setPin\',{name:val(\'pnName\'),pin:val(\'pnNew\')},function(r){toast(r);$(\'pnNew\').value=\'\';if(val(\'pnName\')===S.name){PIN=null;logout();}})">SAVE NEW PIN</button></div>';
+}
+function showPins(btn){
+  var box=$('pinList'); if(!box.classList.contains('hidden')){ box.classList.add('hidden'); box.innerHTML=''; btn.textContent='👁 SHOW ALL PINs'; return; }
+  call('getPins',{},function(l){ box.innerHTML=l.filter(function(x){return x.active;}).map(function(x){ return '<div class="it"><div class="l"><b>'+esc(x.name)+'</b></div><div class="r" style="font-size:18px;letter-spacing:2px">'+esc(x.pin)+'</div></div>'; }).join('');
+    box.classList.remove('hidden'); btn.textContent='HIDE PINs'; });
+}
+function myPin(){
+  var o = S.role==='OWNER' ? '' : prompt('Your OLD PIN (പഴയ പിൻ):'); if(o===null) return;
+  var n = prompt('NEW PIN (4–8 numbers) (പുതിയ പിൻ):'); if(!n) return;
+  call('setPin',{name:S.name, old:o, pin:n}, function(r){ toast(r+' — login with new PIN'); setTimeout(logout, 1500); });
+}
+function savePerms(k){
+  var u=(S.users||[]).filter(function(x){return x.active && x.role!=='PARTNER';})[k];
+  var perms=[].slice.call(document.querySelectorAll('input[data-u="'+k+'"]:checked')).map(function(e){return e.value;});
+  call('setPerms',{name:u.name, perms:perms}, function(r){ toast(r); refresh(); });
+}
+function dayEndCard(){
+  var h=Number(S.dayEnd==null?2:S.dayEnd), opts=[2,3,4,5,6].map(function(x){ return '<option value="'+x+'"'+(x===h?' selected':'')+'>'+x+' AM'+(x===2?' (normal)':x>=4?' (Ramadan)':'')+'</option>'; }).join('');
+  return '<div class="card"><h3>DAY CLOSES AT <span class="ml">ദിവസം ക്ലോസ് ചെയ്യുന്ന സമയം</span></h3>'+
+    '<div class="hint">Entries made after 12 midnight until this time go to yesterday\'s date. Make it later in Ramadan.</div>'+
+    '<select id="dayEnd">'+opts+'</select><button class="btn line" onclick="call(\'setDayEnd\',{hour:val(\'dayEnd\')},function(r){toast(r);refresh();})">SAVE</button></div>';
+}
+function owedWho(){
+  var seen={}, list=[]; (S.team||[]).concat((S.owed||[]).map(function(x){return x.name;})).forEach(function(n){ n=String(n||'').toUpperCase(); if(n && !seen[n]){ seen[n]=1; list.push(n); } });
+  var opts=list.map(function(n){ return '<option value="'+esc(n)+'"'+(n===S.name?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'<option value="__OUT">OUTSIDER (other person)</option>';
+  return '<label>WHOSE MONEY</label><select id="oWho" onchange="$(\'oWhoOut\').classList.toggle(\'hidden\', this.value!==\'__OUT\')">'+opts+'</select>'+
+    '<div id="oWhoOut" class="hidden"><label>OUTSIDER NAME</label><input id="oWhoName" type="text" style="text-transform:uppercase" placeholder="Name"></div>';
+}
+function whoVal(id){ var v=val(id); if(v==='__OUT'){ var n=val(id+'Name').toUpperCase(); return n ? n+' (OUTSIDER)' : 'OUTSIDER'; } return v; }
+function buyerPayCard(){
+  var parties=(S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
+  var team=(S.team||[]).map(function(n){ return '<option'+(n===S.name?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+  return '<div class="card"><h3>PAY SUPPLIER <span class="ml">സപ്ലയർക്ക് കൊടുത്തത്</span></h3>'+dateField('crDate')+
+    '<label>SUPPLIER</label>'+supSel('crParty','')+amt('crAmt','AMOUNT PAID')+
+    '<label>PAID FROM</label><div class="seg" id="crMode"><button data-c="BANK" class="on" onclick="setCMode(this)">SHOP BANK</button><button data-c="PERSON" onclick="setCMode(this)">OWN MONEY</button></div>'+
+    '<div id="crWhoBox" class="hidden">'+whoField('crWho')+'</div>'+
+    '<button class="btn" onclick="saveCreditorB()">SAVE PAYMENT</button></div>';
+}
+function setCMode(b){ CMODE=b.dataset.c; [].forEach.call($('crMode').children,function(x){x.classList.toggle('on',x===b);}); $('crWhoBox').classList.toggle('hidden', CMODE!=='PERSON'); }
+function saveCreditorB(){
+  if(!supVal('crParty')){ toast('Choose supplier', true); return; }
+  if(!(Number(val('crAmt'))>0)){ toast('Enter amount', true); return; }
+  call('saveCreditor',{date:val('crDate'), party:supVal('crParty'), amount:val('crAmt'), mode:CMODE, person:whoVal('crWho')}, function(){ toast('Saved ✓'); refresh(); });
+}
+function myPurchaseList(){
+  var m=S.myPurchases||[]; if(!m.length) return '';
+  return '<div class="card list"><h3>MY ENTRIES</h3>'+m.map(function(x){ var isX=x.type==='PENDEXP'||x.type==='EXPENSE', wait=x.cat==='PENDING'||x.type==='PENDEXP'; return '<div class="it"><div class="l">'+x.date.split('-').reverse().join('/')+(isX?' · <b>EXPENSE · '+esc(x.cat)+'</b>':(x.party?' · '+esc(x.party):''))+'<small>'+(x.mode==='CREDIT'?'CREDIT':x.mode==='PERSON'?'OWN MONEY':'SHOP BANK')+(x.note?' · '+esc(x.note):'')+'</small><small style="font-weight:700;color:'+(wait?'#B7791F':'var(--green)')+'">'+(wait?'Waiting for OK':'OK ✓')+'</small>'+(canDelete(x)?'<button class="del" onclick="delEntry('+x.id+')">Delete</button>':'')+'</div><div class="r">'+money(x.amount)+'</div></div>'; }).join('')+'</div>';
+}
+function owedView(){
+  var o=S.owed||[];
+  var h='<div class="card list"><h3>OWN MONEY — TO PAY BACK <span class="ml">തിരിച്ച് കിട്ടാനുള്ളത്</span></h3>';
+  if(!o.length) h+='<div class="hint">Nothing yet.</div>';
+  o.forEach(function(x){ h+='<div class="it"><div class="l"><b>'+esc(x.name)+'</b><small>Paid '+money(x.paid)+' · Got back '+money(x.back)+'</small>'+
+    x.items.map(function(i){ return '<small>'+i.date.split('-').reverse().join('/')+' · '+(i.type==='OWED'?'paid':'got back')+' '+money(i.amount)+(i.note?' · '+esc(i.note):'')+'</small>'; }).join('')+
+    '</div><div class="r" style="color:'+(x.balance>0?'var(--red)':'var(--green)')+'">'+(x.balance>0?'TO GET<br>'+money(x.balance):'CLEAR ✓')+'</div></div>'; });
+  var team=(S.team||[]).map(function(n){ return '<option'+(n===S.name?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+  h+='<div class="hint" style="margin-top:10px">Own money for purchase → PURCHASE (OWN MONEY). For other shop things → SHOP EXPENSE.</div>';
+  return h+'</div>';
+}
+function saveOwedMine(){
+  if(!(Number(val('oAmt'))>0)){ toast('Enter amount', true); return; }
+  call('saveOwed',{kind:'OWED', date:val('oDate'), person:whoVal('oWhoSel'), amount:val('oAmt'), note:val('oNote')}, function(){ toast('Saved ✓'); refresh(); });
+}
+var AFTER = {
+  sale: function(){ $('sDate').onchange = saleFill; saleFill(); },
+  purchase: function(){ VSPLIT=null; PMODE = S.role==='STAFF' ? 'COUNTER' : 'BANK'; },
+  buyer: function(){ VSPLIT=null; PMODE='BANK'; CMODE='BANK'; XMODE='PERSON'; },
+  expense: function(){ catChanged(); }
+};
+
+function counterBlock(p){
+  return '<label class="chk"><input type="checkbox" id="'+p+'Ctr" onchange="ctrToggle(\''+p+'\')"> FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></label>'+
+    '<div id="'+p+'CtrBox" class="hidden"><label>AMOUNT FROM COUNTER (if part only)</label><input id="'+p+'CtrAmt" type="number" inputmode="decimal" placeholder="full amount"></div>';
+}
+function ctrToggle(p){ $(p+'CtrBox').classList.toggle('hidden', !$(p+'Ctr').checked); }
+function monthPicker(){
+  if(S.role==='STAFF') return '';
+  return '<div class="card" style="padding:10px 14px"><label style="margin-top:0">MONTH</label><input type="month" value="'+MONTH+'" max="'+S.today.slice(0,7)+'" onchange="MONTH=this.value;refresh()"></div>';
+}
+function saleFill(){
+  var d = val('sDate'), ex = (S.entries||[]).filter(function(x){ return x.type==='SALE' && x.date===d; })[0];
+  var done = ex && (ex.cash!=='' || ex.bank!=='');
+  var lock = done && S.role!=='OWNER';   // staff: once saved, the day is closed (only admin can change)
+  var info = $('sInfo');
+  if(done){
+    info.innerHTML = '<div style="background:#E8F5EE;color:#1a7f4b;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px">✓ SALE SAVED for '+d.split('-').reverse().join('/')+' — cash '+money(ex.cash)+' · bank '+money(ex.bank)+
+      '<div style="font-weight:600;font-size:12px;margin-top:4px">'+(lock?'ഈ ദിവസത്തെ സെയിൽ കഴിഞ്ഞു. മാറ്റണമെങ്കിൽ ADMIN-നോട് പറയുക.':'Saving again will replace it.')+'</div></div>';
+  } else info.textContent = '';
+  if(ex){ $('sCash').value = ex.cash===''?'':ex.cash; $('sBank').value = ex.bank===''?'':ex.bank; } else { $('sCash').value=''; $('sBank').value=''; }
+  $('sCash').disabled = $('sBank').disabled = !!lock;
+  saleTot();
+  var b = document.querySelector('button[onclick="saveSale()"]'); if(b){ b.disabled = !!lock; b.style.opacity = lock?'.4':''; b.textContent = lock?'SAVED ✓':'SAVE'; }
+}
+function eCatVal(){ var s=$('eSel'); if(!s) return ''; return String(s.value==='__NEW' ? val('eCat') : s.value).toUpperCase().trim(); }
+function catChanged(){
+  var c = eCatVal(), k = (S.categories||[]).filter(function(x){return x.name===c;})[0];
+  var auto = k && k.always; var cb=$('eCtr'); if(!cb) return;
+  cb.checked = auto ? true : cb.checked; cb.disabled = !!auto;
+  $('eAuto').textContent = auto ? c+' — counter cash (കൗണ്ടറിൽ നിന്ന്)' : '';
+  if(auto) $('eCtrAmt').value='';
+  cb.parentNode.classList.toggle('hidden', !!auto);
+  if(auto) $('eCtrBox').classList.add('hidden'); else ctrToggle('e');
+}
+function describe(x){
+  switch(x.type){
+    case 'SALE': return '<span class="pill">SALE</span> '+(x.cash!==''?'Cash '+money(x.cash):'')+(x.bank!==''?' · Bank '+money(x.bank):'')+(x.net!==''&&x.net!=null?' · Net Bank '+money(x.net):'');
+    case 'PURCHASE': return '<span class="pill">PURCHASE</span> '+(x.party?esc(x.party)+' · ':'')+(Number(x.nonvat)?(Number(x.vat)?'VAT '+money(x.vat)+' · NON VAT '+money(x.nonvat):'NON VAT'):'VAT')+(x.mode==='CREDIT'?' · <b>CREDIT</b>':x.mode==='PERSON'&&S.role!=='STAFF'?' · <b>OWN MONEY</b>':Number(x.counter)?' · <b>Counter '+money(x.counter)+'</b>':'');
+    case 'EXPENSE': return '<span class="pill">EXPENSE</span> '+esc(x.cat)+(Number(x.counter)?' · <b>Counter</b>':' · Bank');
+    case 'CASHOUT': return '<span class="pill">CASH OUT</span> '+esc(x.cat);
+    case 'OWED': return '<span class="pill">OWN MONEY</span> '+esc(x.cat);
+    case 'REPAID': return '<span class="pill">PAID BACK</span> '+esc(x.cat)+(Number(x.counter)?' · <b>Counter</b>':' · Bank');
+    case 'PARTNER': return '<span class="pill">PARTNER</span> '+esc(x.cat)+(Number(x.counter)?' · <b>Counter</b>':' · Bank');
+    case 'CREDITOR': return '<span class="pill">PAID SUPPLIER</span> '+esc(x.cat)+(Number(x.counter)?' · <b>Counter</b>':'');
+  }
+  return esc(x.type);
+}
+function entryAmount(x){ return x.type==='SALE' ? money((Number(x.cash)||0)+(Number(x.bank)||0)) : money(x.amount); }
+function canDelete(x){ if(has('DELETE')) return true; if(S.role==='BUYER' && TAB==='list') return false; return x.by===S.name && String(x.created).slice(0,10)===S.today; }
+
+function saveSale(){
+  if(val('sCash')==='' && val('sBank')===''){ toast('Enter cash or bank', true); return; }
+  call('saveSale', {date:val('sDate'), cash:val('sCash')||0, bank:val('sBank')||0}, function(){ toast('Saved ✓'); refresh(); });
+}
+function openVat(){
+  var t = Number(val('pTotal')); if(!(t>0)){ toast('Enter total first', true); return; }
+  $('vmTotal').textContent = money(t); $('vmVat').value = VSPLIT ? VSPLIT.vat : ''; $('vmNon').value = VSPLIT ? Math.round((t-VSPLIT.vat)*100)/100 : ''; $('vatModal').classList.add('on'); setTimeout(function(){ $('vmVat').focus(); }, 50);
+}
+function vmCalc(w){ var t=Number(val('pTotal'))||0;
+  if(w==='n'){ var n=Number($('vmNon').value)||0; $('vmVat').value = Math.round((t-n)*100)/100; }
+  else { var v=Number($('vmVat').value)||0; $('vmNon').value = Math.round((t-v)*100)/100; } }
+function vmOk(){ var t=Number(val('pTotal')), v=$('vmVat').value===''?t:(Number($('vmVat').value)||0); if(v>t||v<0){ toast('VAT must be between 0 and total', true); return; }
+  VSPLIT = {vat:v}; $('pSplitPill').textContent = 'VAT '+money(v)+' · NON VAT '+money(t-v); $('vatModal').classList.remove('on'); }
+function vmCancel(){ VSPLIT=null; $('pSplitPill').textContent='ALL VAT'; $('vatModal').classList.remove('on'); }
+function partnerCard(){
+  var m=S.month;
+  var end = MONTH+'-'+('0'+new Date(+MONTH.slice(0,4), +MONTH.slice(5,7), 0).getDate()).slice(-2); if(end > S.today) end = S.today;
+  var done = m.partnerTotal ? '<div class="hint" style="margin-top:8px">Already withdrawn this month: <b>'+money(m.partnerTotal)+'</b></div>' : '';
+  return '<div class="card"><h3>MONTH-END BALANCE <span class="ml">മാസാവസാന ബാലൻസ്</span></h3>'+
+    '<div class="kpi"><div><small>BALANCE NOW</small><b>'+money(m.balance)+'</b></div><div><small>GOES TO NEXT MONTH</small><b>'+money(m.balance)+'</b></div></div>'+done+
+    (m.balance>0 ? '<label>WITHDRAW AMOUNT</label><input id="wdAmt" type="number" inputmode="decimal" value="'+m.balance+'">'+
+       '<button class="btn gold" onclick="withdraw(\''+end+'\')">WITHDRAW</button>'+
+       '<div class="hint">Full amount → next month starts from 0. Not withdrawn → balance goes to next month.</div>'
+     : '<div class="hint">Minus balance — goes to next month automatically.</div>')+'</div>';
+}
+var OKIND='REPAID';
+function owedCard(){
+  var o=S.owed||[], names=o.map(function(x){return '<option value="'+esc(x.name)+'">';}).join('');
+  var h='<div class="card"><h3>OWN MONEY — TO PAY BACK <span class="ml">ആളുകൾക്ക് തിരിച്ച് കൊടുക്കാനുള്ളത്</span></h3><div class="hint">Purchase team can see this. Not shown to other partners.</div>';
+  o.forEach(function(x){ h+='<div class="it" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div class="l"><b>'+esc(x.name)+'</b><small>Paid '+money(x.paid)+' · Given back '+money(x.back)+'</small>'+
+    x.items.map(function(i){ return '<small>'+i.date.split('-').reverse().join('/')+' · '+(i.type==='OWED'?'paid':'given back')+' '+money(i.amount)+(i.note?' · '+esc(i.note):'')+'</small>'; }).join('')+
+    '</div><div class="r" style="color:'+(x.balance>0?'var(--red)':'var(--green)')+'">'+(x.balance>0?'TO GIVE<br>'+money(x.balance)+'<br><button class="btn gold" style="padding:6px 12px;font-size:13px;margin-top:6px;width:auto" onclick="payBack(\''+esc(x.name)+'\','+x.balance+')">PAY BACK</button>':'CLEAR ✓')+'</div></div>'; });
+  h+='<div id="oForm" style="margin-top:12px"><label>WHAT HAPPENED? <span class="ml">എന്താണ് ചെയ്തത്?</span></label><div class="seg" id="oKind"><button data-k="REPAID" class="on" onclick="setKind(this)">PAY BACK<br><span class="ml">പൈസ തിരിച്ചു കൊടുത്തു</span></button><button data-k="OWED" onclick="setKind(this)">EXTRA SPENT<br><span class="ml">അവർ ഷോപ്പിന് മുടക്കി</span></button></div>'+
+    '<div class="hint" id="oKindHint">Shop gave money back to this person → TO GIVE becomes less.</div>'+
+    dateField('oDate')+owedWho()+
+    amt('oAmt','AMOUNT')+'<label>WHAT FOR (optional)</label><input id="oNote" type="text" style="font-size:15px">'+
+    '<div id="oCtrWrap">'+counterBlock('o')+'</div><button class="btn" onclick="saveOwed()">SAVE</button></div></div>';
+  return h;
+}
+function setKind(b){ OKIND=b.dataset.k; [].forEach.call($('oKind').children,function(x){x.classList.toggle('on',x===b);}); $('oCtrWrap').classList.toggle('hidden', OKIND!=='REPAID');
+  $('oKindHint').textContent = OKIND==='REPAID' ? 'Shop gave money back to this person → TO GIVE becomes less.' : 'Only for non-purchase things (purchase own money comes here automatically) → TO GIVE becomes more.'; }
+function payBack(name, bal){ setKind($('oKind').children[0]); var s=$('oWho'); s.value=name; if(s.value!==name){ var o=document.createElement('option'); o.value=o.textContent=name; s.insertBefore(o,s.firstChild); s.value=name; } $('oWhoOut').classList.add('hidden'); $('oAmt').value=bal; $('oNote').value=''; $('oForm').scrollIntoView({behavior:'smooth',block:'start'}); }
+function saveOwed(){
+  if(!whoVal('oWho') || whoVal('oWho')==='OUTSIDER'){ toast('Choose a name', true); return; }
+  if(!(Number(val('oAmt'))>0)){ toast('Enter amount', true); return; }
+  call('saveOwed',{kind:OKIND, date:val('oDate'), person:whoVal('oWho'), amount:val('oAmt'), note:val('oNote'), counter:$('oCtr')?$('oCtr').checked:false, counterAmt:val('oCtrAmt')}, function(){ toast('Saved ✓'); refresh(); });
+}
+function chittyForm(c, isNew){
+  var f=function(id,lab,v,ph){ return '<div><label>'+lab+'</label><input id="'+id+'" type="number" inputmode="decimal" value="'+(v==null?'':v)+'" placeholder="'+(ph||'')+'"></div>'; };
+  return '<div class="two">'+f('chTot','TOTAL TURNS എത്ര നറുക്ക്',isNew?'':c.total,'8')+f('chAmt','AMOUNT PER TURN',isNew?'':c.amount,'1500')+'</div>'+
+    f('chBefore','ALREADY PAID (before this app) മുമ്പ് അടച്ചത്',isNew?0:c.openingPaid,'0')+
+    (isNew?'<label>START DATE (KURI entries from this date count)</label><input id="chStart" type="date" value="'+S.today+'">':'')+
+    '<button class="btn" onclick="saveChitty('+(isNew?1:0)+')">'+(isNew?'START NEW KURI':'SAVE')+'</button>';
+}
+function saveChitty(isNew){
+  if(isNew && !confirm('Start a NEW kuri? The old kuri count will close.')) return;
+  call('setChitty',{total:val('chTot'), amount:val('chAmt'), before:val('chBefore'), start:isNew?val('chStart'):''}, function(r){ toast(r); refresh(); });
+}
+function chittyEdit(which){ var e=$('chEdit'); e.innerHTML=chittyForm(S.chitty||{}, which==='new'); e.classList.remove('hidden'); }
+function kuriDots(c){ var d=''; for(var i=1;i<=c.total;i++) d+='<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;margin:3px;font-weight:800;font-size:13px;'+(i<=c.paid?'background:var(--gold);color:var(--navy)':'border:2px solid var(--line);color:var(--muted)')+'">'+i+'</span>'; return d; }
+function kuriView(){
+  var c=S.chitty; if(!c || S.role==='OWNER' || S.role==='STAFF') return '';
+  var msg = c.left ? (c.paidThisMonth ? 'This month: turn '+c.paid+' taken ✓' : 'This month: turn '+(c.paid+1)+' — take at month end') : 'KURI finished ✓';
+  return '<div class="card"><h3>KURI <span class="ml">കുറി — '+c.paid+' / '+c.total+' നറുക്ക്</span></h3><div style="margin:4px 0 6px">'+kuriDots(c)+'</div>'+
+    '<div class="hint" style="font-weight:700;color:'+(c.paidThisMonth||!c.left?'var(--green)':'#B7791F')+'">'+msg+'</div>'+
+    '<div class="hint">'+c.paid+' paid · '+c.left+' left <span class="ml">('+c.paid+' അടച്ചു · '+c.left+' ബാക്കി)</span></div></div>';
+}
+function chittyCard(){
+  var c=S.chitty;
+  if(!c) return '<div class="card"><h3>CHITTY (KURI) <span class="ml">കുറി</span></h3><div class="hint">No kuri set up.</div>'+chittyForm({},true)+'</div>';
+  var pct=Math.round(c.paid/c.total*100);
+  var dots=kuriDots(c);
+  return '<div class="card"><h3>CHITTY (KURI) <span class="ml">കുറി</span></h3>'+
+    '<div style="margin:4px 0 8px">'+dots+'</div><div class="hint">'+c.paid+' turns paid · '+c.left+' turns left <span class="ml">('+c.paid+' അടച്ചു · '+c.left+' ബാക്കി)</span></div><div class="kpi">'+
+    '<div><small>INSTALLMENT</small><b>'+c.paid+' / '+c.total+'</b></div><div><small>REMAINING</small><b>'+c.left+' × '+money(c.amount)+'</b></div>'+
+    '<div><small>PAID SO FAR</small><b>'+money(c.paidAmount)+'</b></div><div><small>STILL TO PAY</small><b>'+money(c.leftAmount)+'</b></div></div>'+
+    '<div style="height:8px;background:var(--bg);border-radius:6px;margin-top:12px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--gold)"></div></div>'+
+    (c.paidThisMonth ? '<div class="hint" style="color:var(--green);font-weight:700">This month\'s KURI taken ✓ (turn '+c.paid+' — paid next month)</div>'
+      : (c.left ? '<div class="hint" style="color:#B7791F;font-weight:700">This month\'s KURI not entered yet — enter it in Expense (KURI) at month end.</div>'
+               : '<div class="hint" style="color:var(--green);font-weight:700">Chitty finished ✓</div>'))+
+    '<div class="two" style="margin-top:10px"><button class="btn small line" onclick="chittyEdit(\'edit\')">EDIT ✎</button><button class="btn small line" onclick="chittyEdit(\'new\')">+ NEW KURI</button></div>'+
+    '<div id="chEdit" class="hidden" style="margin-top:6px"></div></div>';
+}
+function pdfReady(btn, url, label){
+  var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.className=btn.className; a.style.display='block'; a.style.textAlign='center'; a.style.textDecoration='none';
+  a.textContent=label; btn.parentNode.replaceChild(a, btn);
+}
+function pdfWait(btn){ if(!btn) return ''; var t=btn.textContent; btn.disabled=true; btn.textContent='⏳ MAKING PDF… കാത്തിരിക്കൂ'; setTimeout(function(){ if(btn.parentNode && btn.disabled){ btn.disabled=false; btn.textContent=t; } }, 60000); return t; }
+function openPdf(btn, mk){ if(typeof btn==='string'){ mk=btn; btn=null; }
+  var t=pdfWait(btn);
+  call('pdfLink',{month:mk||(S.report&&S.report.mk)||MONTH}, function(r){ if(btn) pdfReady(btn, r.url, '✅ PDF READY — TAP TO OPEN തുറക്കാൻ തൊടുക'); else window.open(r.url,'_blank'); });
+}
+function reportBody(r, isLast){
+    var h='';
+    if(!r.hasReport) return h+'<div class="card"><div class="hint">No entries for this month.</div></div>';
+    function row(a,b,bold){ return '<div class="it"><div class="l"'+(bold?' style="font-weight:800"':'')+'>'+a+'</div><div class="r">'+b+'</div></div>'; }
+    if(isLast) h+='<div class="card" style="border:2px solid var(--gold)"><div class="hint" style="font-weight:800;color:var(--navy);margin:0">LAST MONTH REPORT <span class="ml">കഴിഞ്ഞ മാസത്തെ റിപ്പോർട്ട്</span></div></div>';
+    h+='<div class="card"><h3>'+esc(r.title)+' <span class="ml">മാസ റിപ്പോർട്ട്</span></h3><div class="kpi">'+
+      '<div><small>NET SALES</small><b>'+money(r.netSales)+'</b></div><div><small>EXP TOTAL</small><b>'+money(r.expTotal)+'</b></div>'+
+      '<div><small>CASH</small><b>'+money(r.cash)+'</b></div><div><small>BANK</small><b>'+money(r.bank)+'</b></div></div></div>';
+    h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.purchaseVat!=null?'<small>VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+'</small>':''),money(r.purchase))+(r.expenses||[]).map(function(e){return row(esc(e.name),money(e.total));}).join('')+
+      row('BANK COMMISSION',money(r.commission))+row('EXP TOTAL',money(r.expTotal),true)+'</div>';
+    h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
+      (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
+      (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
+    if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
+    return h+(isLast?'':kuriView()+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
+}
+function yearGraph(r){
+  var y=r.year||[]; if(!y.some(function(x){return x.has;})) return '';
+  var mx=1; y.forEach(function(x){ mx=Math.max(mx,x.sales,x.purchase,x.exp); });
+  var MN=['J','F','M','A','M','J','J','A','S','O','N','D'], H=140;
+  var bars=y.map(function(x){
+    function b(v,c){ return '<div title="'+money(v)+'" style="width:30%;background:'+c+';height:'+Math.round(v/mx*H)+'px;border-radius:2px 2px 0 0"></div>'; }
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center"><div style="height:'+H+'px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:1px">'+
+      (x.has?b(x.sales,'var(--navy)')+b(x.purchase,'#9AA5B1')+b(x.exp,'var(--gold)'):'')+'</div><small style="font-size:10px;color:var(--muted);margin-top:3px">'+MN[x.m-1]+'</small></div>';
+  }).join('');
+  var key='<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700;margin:8px 0">'+
+    '<span><span style="color:var(--navy)">■</span> SALES വിൽപ്പന</span><span><span style="color:#9AA5B1">■</span> PURCHASE പർച്ചേസ്</span><span><span style="color:var(--gold)">■</span> EXPENSES+COMM. ചെലവ്</span></div>';
+  var cur=y.filter(function(x){return x.has;}).map(function(x){
+    return '<div class="it"><div class="l">'+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][x.m-1]+'</div><div class="r" style="font-size:12px">'+money(x.sales)+' · '+money(x.purchase)+' · '+money(x.exp)+'</div></div>'; }).join('');
+  return '<div class="card list"><h3>YEAR '+esc(String(r.mk||'').slice(0,4))+' <span class="ml">വർഷം</span></h3>'+key+'<div style="display:flex;gap:2px;border-bottom:1px solid var(--line);padding-bottom:2px">'+bars+'</div>'+
+    '<div class="hint" style="margin-top:8px">sales · purchase · expenses</div>'+cur+'</div>';
+}
+function renameCard(){
+  var seen={}, names=[]; (S.categories||[]).map(function(c){return c.name;}).concat(((S.month||{}).expenses||[]).filter(function(e){return e.total;}).map(function(e){return e.name;})).forEach(function(n){ n=String(n||'').toUpperCase(); if(n&&!seen[n]){seen[n]=1;names.push(n);} });
+  var o=names.sort().map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('');
+  return '<div class="card"><h3>FIX EXPENSE NAME <span class="ml">പേര് തിരുത്താൻ</span></h3>'+
+    '<div class="hint">Wrong spelling? All old entries with that name change to the new name.</div>'+
+    '<label>WRONG NAME</label><select id="rnFrom"><option value="">— choose —</option>'+o+'</select>'+
+    '<label>CORRECT NAME</label><input id="rnTo" list="cats" style="text-transform:uppercase" placeholder="CURRENT BILL">'+
+    '<button class="btn" onclick="renameCat()">CHANGE NAME</button></div>';
+}
+function renameCat(){
+  var a=val('rnFrom').toUpperCase(), b=val('rnTo').toUpperCase(); if(!a||!b){ toast('Enter both names', true); return; }
+  if(!confirm('Change "'+a+'" to "'+b+'" in all entries?')) return;
+  call('renameCategory',{from:a,to:b}, function(r){ toast(r); refresh(); });
+}
+function sharePdf(btn){
+  pdfWait(btn);
+  call('pdfLink',{month:MONTH}, function(r){
+    var text = encodeURIComponent('SPORTS HOUSE — Monthly report '+S.month.title+'\n'+r.url);
+    var url='https://wa.me/?text='+text;
+    if(btn) pdfReady(btn, url, '✅ PDF READY — TAP TO SEND ON WHATSAPP അയക്കാൻ തൊടുക'); else window.open(url,'_blank');
+  });
+}
+function withdrawList(){
+  var w=S.withdrawals||[]; if(!w.length) return '';
+  var hd=S.held||{held:0,each:0,partners:4};
+  var ro = !has('PARTNERS');
+  return '<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi">'+
+    '<div><small>HELD (not shared)</small><b>'+money(hd.held)+'</b></div>'+(ro?'':'<div><small>EACH PARTNER (÷'+hd.partners+')</small><b>'+money(hd.each)+'</b></div>')+'</div></div>'+
+    '<div class="card list"><h3>WITHDRAWALS <span class="ml">വിഡ്രോ ചെയ്തത്</span></h3>'+w.map(function(x){
+    return '<div class="it"><div class="l"><b>'+esc(x.month)+'</b><small>'+x.date.split('-').reverse().join('/')+(x.distributed?' · distributed '+esc(x.when):' · not distributed yet')+'</small></div>'+
+      '<div class="r">'+money(x.amount)+(ro?'':'<br><button class="btn small '+(x.distributed?'line':'gold')+'" style="margin-top:6px" onclick="markDist('+x.id+','+(!x.distributed)+')">'+(x.distributed?'DISTRIBUTED ✓':'Mark distributed')+'</button>')+'</div></div>';
+  }).join('')+'</div>';
+}
+function markDist(id, ok){ if(!ok && !confirm('Remove distributed tick?')) return; call('markDistributed',{id:id, ok:ok}, function(){ toast(ok?'Marked ✓':'Removed'); refresh(); }); }
+function withdraw(d){
+  var a=Number(val('wdAmt')); if(!(a>0)){ toast('Enter amount', true); return; }
+  if(!confirm('Withdraw '+money(a)+' from '+S.month.title+' balance?')) return;
+  call('savePartner',{date:d, partners:['WITHDRAWAL'], amount:a, counter:false}, function(){ toast('Saved ✓'); refresh(); });
+}
+// Staff: show one line per purchase bill (parts of a MIXED bill joined into one total)
+function groupBills(list){
+  var out=[], seen={};
+  list.forEach(function(x){
+    if(x.type!=='PURCHASE' || !x.bill || String(x.bill).indexOf('id')===0){ out.push(x); return; }
+    var g=seen[x.bill];
+    if(!g){ g=seen[x.bill]=JSON.parse(JSON.stringify(x)); g.amount=0; g.vat=0; g.nonvat=0; g.counter=0; g.ids=[]; out.push(g); }
+    g.amount=Math.round((g.amount+(+x.amount||0))*100)/100; g.vat=Math.round((g.vat+(+x.vat||0))*100)/100;
+    g.nonvat=Math.round((g.nonvat+(+x.nonvat||0))*100)/100; g.counter=Math.round((g.counter+(+x.counter||0))*100)/100; g.ids.push(x.id);
+    if(x.mode==='CREDIT') g.mode='CREDIT';
+  });
+  return out;
+}
+function pendingCard(kind){
+  var isX = kind==='EXP';
+  var p=(S.pending||[]).filter(function(x){ return isX ? x.type==='PENDEXP' : x.type!=='PENDEXP'; }); if(!p.length) return '';
+  var list=p;
+  if(S.role==='STAFF'){ // one line per bill, total only; show CREDIT supplier if any
+    var g={}, order=[];
+    p.forEach(function(x){ var k=x.bill||('id'+x.id); if(!g[k]){ g[k]={ids:[],amount:0,vat:0,nonvat:0,date:x.date,by:x.by,party:x.party,credit:0,note:x.note,type:x.type,cat:x.cat,mode:x.mode,cash:x.cash}; order.push(k); }
+      var b=g[k]; b.ids.push(x.id); b.amount+=Number(x.amount)||0; b.vat+=Number(x.vat)||0; b.nonvat+=Number(x.nonvat)||0; if(x.party && x.mode!=='CREDIT') b.party=x.party; if(x.mode==='CREDIT'){ b.credit+=Number(x.amount)||0; b.crBy=b.crBy||{}; b.crBy[x.party||'?']=(b.crBy[x.party||'?']||0)+(Number(x.amount)||0); } });
+    list=order.map(function(k){ var b=g[k]; if(!b.party){ var ks=Object.keys(b.crBy||{}); if(ks.length===1) b.party=ks[0]; } return b; });
+  }
+  var row=function(x){
+    var ids = x.ids ? JSON.stringify(x.ids) : x.id;
+    if(x.type==='PENDEXP') return '<div class="it" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><div class="l"><b>EXPENSE · '+esc(x.cat)+'</b> · '+money(x.amount)+
+      '<small>'+x.date.split('-').reverse().join('/')+' · '+(x.mode==='PERSON'?'own money ('+esc(x.cash)+')':'SHOP BANK')+' · by '+esc(x.by)+(x.note?' · '+esc(x.note):'')+'</small></div>'+
+      '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn small gold" onclick="okPurchase('+ids+')">OK ✓</button><button class="btn small line" style="color:#C0392B;border-color:#C0392B" onclick="wrongPending('+ids+')">WRONG ✗</button></div></div>';
+    var how = S.role==='STAFF' ? (x.credit ? '<b style="color:#C0392B">CREDIT '+Object.keys(x.crBy||{}).map(function(k){ return money(x.crBy[k])+' '+esc(k); }).join(' + ')+'</b>' : '') :
+      (x.mode==='CREDIT'?'CREDIT':x.mode==='PERSON'?'OWN MONEY ('+esc(x.cash)+')':'SHOP BANK');
+    return '<div class="it" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)"><div class="l"><b>'+(x.party?esc(x.party):'PURCHASE')+'</b> · '+money(x.amount)+
+      '<small>'+x.date.split('-').reverse().join('/')+(how?' · '+how:'')+(Number(x.nonvat)?' · VAT '+money(x.vat)+' / NON VAT '+money(x.nonvat):' · VAT')+' · by '+esc(x.by)+(x.note?' · '+esc(x.note):'')+'</small></div>'+
+      '<div style="display:flex;flex-direction:column;gap:6px"><button class="btn small gold" onclick="okPurchase('+ids+')">OK ✓</button><button class="btn small line" style="color:#C0392B;border-color:#C0392B" onclick="wrongPending('+ids+')">WRONG ✗</button></div></div>'; };
+  return '<div class="card" style="border:2px solid var(--gold)"><h3>'+(isX?'EXPENSES FROM PURCHASE TEAM — TICK OK <span class="ml">ചെലവ് ശരിയാണെങ്കിൽ OK ഇടുക</span>':'BILLS FROM PURCHASE TEAM — TICK OK <span class="ml">ബിൽ കിട്ടിയാൽ OK ഇടുക</span>')+'</h3>'+
+    '<div class="hint">Do not enter these again. Add up the bills — if correct, press OK.</div>'+
+    '<div class="hint" style="font-weight:800;color:var(--navy)">TOTAL: '+money(p.reduce(function(a,x){return a+Number(x.amount);},0))+'</div>'+
+    list.map(row).join('')+
+    (list.length>1?'<button class="btn gold" onclick="okAll(\''+(isX?'EXP':'')+'\')">ALL CORRECT — OK ALL ✓</button>':'')+'</div>';
+}
+function okAll(kind){ if(!confirm('All checked and correct?')) return; call('confirmPurchase',{ids:(S.pending||[]).filter(function(x){ return kind==='EXP' ? x.type==='PENDEXP' : x.type!=='PENDEXP'; }).map(function(x){return x.id;})}, function(r){ toast(r); refresh(); }); }
+function wrongPending(id){
+  var why = prompt('What is wrong? എന്താണ് തെറ്റ്? (e.g. bill is 20, not 25)'); if(!why || !why.trim()) return;
+  call('rejectPending', {ids:Array.isArray(id)?id:[id], reason:why.trim()}, function(r){ toast(r); refresh(); });
+}
+var FIXID='';
+function fixRejected(id){
+  FIXID=id; var x=(S.rejected||[]).filter(function(r){ return r.id===id; })[0]; if(!x) return;
+  if(x.type==='PENDEXP'){
+    var sel=$('bxSel'), has=[].some.call(sel.options,function(o){ return o.value===x.cat; });
+    sel.value = has ? x.cat : '__NEW'; $('bxNewBox').classList.toggle('hidden', has); if(!has) $('bxCat').value=x.cat;
+    $('bxAmt').value=x.amount; var mb=[].find.call($('bxMode').children,function(b){ return b.dataset.x===(x.mode==='BANK'?'BANK':'PERSON'); }); if(mb) setXMode(mb);
+    $('bxDate').value=x.date; $('bxSel').closest('.card').scrollIntoView({behavior:'smooth'});
+  } else {
+    $('pDate').value=x.date; $('pTotal').value=x.amount;
+    if(x.party){ var ps=$('pParty'), hp=[].some.call(ps.options,function(o){ return o.value===x.party; }); ps.value = hp ? x.party : '__NEW'; $('pParty_newBox').classList.toggle('hidden', hp); if(!hp) $('pParty_new').value=x.party; }
+    var mb2=[].find.call($('pMode').children,function(b){ return b.dataset.m===(x.mode==='CREDIT'?'CREDIT':x.mode==='PERSON'?'PERSON':'BANK'); }); if(mb2) setMode(mb2);
+    $('pTotal').closest('.card').scrollIntoView({behavior:'smooth'});
+  }
+  toast('Filled — correct it and SAVE');
+}
+function rejectedCard(){
+  var r=S.rejected||[]; if(!r.length) return '';
+  return '<div class="card" style="border:2px solid #C0392B"><h3 style="color:#C0392B">✗ SENT BACK — PLEASE ENTER AGAIN <span class="ml">തെറ്റ്, വീണ്ടും എൻട്രി ചെയ്യുക</span></h3>'+
+    r.map(function(x){ return '<div class="it"><div class="l"><b>'+(x.type==='PENDEXP'?'EXPENSE · '+esc(x.cat):(x.party?esc(x.party):'PURCHASE'))+'</b> · '+money(x.amount)+'<small>'+x.date.split('-').reverse().join('/')+'</small><small style="color:#C0392B;font-weight:700">'+esc(x.why)+'</small></div><div class="r"><button class="btn small gold" onclick="fixRejected('+x.id+')">ENTER AGAIN ✎</button></div></div>'; }).join('')+
+    '<div class="hint">Shown for 14 days. Not counted in accounts.</div></div>';
+}
+function okPurchase(id){ call('confirmPurchase', Array.isArray(id)?(id.length>1?{ids:id}:{id:id[0]}):{id:id}, function(r){ toast(r); refresh(); }); }
+function supplierCard(){
+  var L=S.supplierLedger||[], h='<div class="card list"><h3>CREDIT SUPPLIERS <span class="ml">സപ്ലയർ കണക്ക്</span></h3>';
+  if(!L.length) h+='<div class="hint">No credit suppliers yet.</div>';
+  L.forEach(function(x){
+    h+='<div class="it"><div class="l"><b>'+esc(x.name)+'</b><small>Old balance '+money(x.opening)+' · Bought '+money(x.bought)+' · Paid '+money(x.paid)+'</small>'+
+      x.items.map(function(i){ return '<small>'+i.date.split('-').reverse().join('/')+' · '+(i.type==='BOUGHT'?'bought on credit':'paid')+' '+money(i.amount)+(i.note?' · '+esc(i.note):'')+'</small>'; }).join('')+
+      '</div><div class="r" style="color:'+(x.balance>0?'var(--red)':'var(--green)')+'">'+(x.balance>0?'TO PAY<br>'+money(x.balance):'CLEAR ✓')+'</div></div>';
+  });
+  if(S.role==='OWNER') h+='<h3 style="margin-top:16px">ADD NEW SUPPLIER <span class="ml">പുതിയ സപ്ലയർ</span></h3>'+
+    '<label>SUPPLIER NAME</label><input id="nsName" type="text" style="text-transform:uppercase">'+
+    amt('nsOpen','OLD BALANCE (already owed, if any)')+'<button class="btn line" onclick="addSupplier()">ADD SUPPLIER</button>';
+  return h+'</div>';
+}
+function addSupplier(){
+  if(!val('nsName')){ toast('Enter supplier name', true); return; }
+  call('addSupplier',{name:val('nsName').toUpperCase(), opening:val('nsOpen')}, function(r){ toast(r); refresh(); });
+}
+function setMode(b){
+  PMODE = b.dataset.m; [].forEach.call($('pMode').children, function(x){ x.classList.toggle('on', x===b); });
+  if($('pCtrBox')) $('pCtrBox').classList.toggle('hidden', PMODE!=='COUNTER' || S.role==='STAFF');
+  if($('pWhoBox')) $('pWhoBox').classList.toggle('hidden', PMODE!=='PERSON');
+  if($('pMixBox')) $('pMixBox').classList.toggle('hidden', PMODE!=='MIX');
+  if(PMODE==='MIX') mixCalc();
+  $('pModeHint').textContent = PMODE==='MIX' ? 'One bill: shop bank and/or own money of 1 or 2 persons. Total must match.' : PMODE==='BANK' ? 'Paid from bank.' : PMODE==='COUNTER' ? 'Paid from counter cash — counter balance will reduce.' : PMODE==='CREDIT' ? 'Not paid yet — added to supplier balance. Choose supplier.' : 'Someone paid from their own pocket. Shop will pay them back later.';
+}
+function mixBox(withCounter){
+  var f = function(id,label){ return '<div><label>'+label+'</label><input id="'+id+'" type="number" inputmode="decimal" placeholder="0" oninput="mixCalc()"></div>'; };
+  return '<div id="pMixBox" class="hidden" style="border:1px dashed var(--line);border-radius:12px;padding:4px 12px 10px;margin-top:10px">'+
+    f('mxBank','SHOP BANK')+
+    '<div class="two" style="margin-top:4px"><div>'+f('mxOwn','OWN MONEY — PERSON 1')+'<div id="mxWhoBox" class="hidden">'+whoField('mxWho')+'</div></div>'+
+    '<div>'+f('mxOwn2','OWN MONEY — PERSON 2')+'<div id="mxWho2Box" class="hidden">'+whoField('mxWho2')+'</div></div></div>'+
+    (withCounter?f('mxCtr','COUNTER (if any)'):'')+
+    '<label>CREDIT (if any) — one line per supplier <span class="ml">ക്രെഡിറ്റ്</span></label><div id="mxCrRows">'+crRow()+'</div>'+
+    '<button class="btn small line" style="margin-top:6px" onclick="addCrRow()">+ ADD CREDIT SUPPLIER</button>'+
+    '<div class="hint" id="mxCrInfo" style="font-weight:700"></div>'+
+    '<div class="hint" id="mxInfo" style="font-weight:700"></div></div>';
+}
+var CRN=0;
+function supSel(id, onch){
+  var o=(S.parties||[]).slice().sort().map(function(p){ return '<option value="'+esc(p)+'">'+esc(p)+'</option>'; }).join('');
+  return '<select id="'+id+'" onchange="$(\''+id+'_newBox\').classList.toggle(\'hidden\', this.value!==\'__NEW\');'+(onch||'')+'"><option value="">— choose supplier —</option>'+o+'<option value="__NEW">+ NEW SUPPLIER (not in list)</option></select>'+
+    '<div id="'+id+'_newBox" class="hidden"><input id="'+id+'_new" type="text" style="text-transform:uppercase;margin-top:6px" placeholder="NEW SUPPLIER NAME" oninput="'+(onch||'')+'"></div>';
+}
+function supVal(id){ var e=$(id); if(!e) return ''; var v = e.value==='__NEW' ? (($(id+'_new')||{}).value||'') : e.value; return String(v||'').toUpperCase().trim(); }
+function crRow(){ CRN++; return '<div class="mxcr" style="margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><div class="mxcrp" data-id="mxcrp'+CRN+'">'+supSel('mxcrp'+CRN,'mixCalc()')+'</div><input class="mxcra" type="number" inputmode="decimal" placeholder="credit amount" oninput="mixCalc()" style="margin-top:6px"></div>'; }
+function addCrRow(){ var d=document.createElement('div'); d.innerHTML=crRow(); $('mxCrRows').appendChild(d.firstChild); }
+function mixCalc(){
+  var n=function(id){ var e=$(id); return e && e.value!=='' ? Number(e.value)||0 : 0; };
+  var t=Number(val('pTotal'))||0, b=n('mxBank'), o=n('mxOwn'), o2=n('mxOwn2'), k=n('mxCtr'), c=0, crMissing=false, crTxt=[], crParts=[];
+  var top=supVal('pParty');
+  [].forEach.call(document.querySelectorAll('#mxCrRows .mxcr'), function(r){ var a=Number(r.querySelector('.mxcra').value)||0; if(!(a>0)) return;
+    var sp=supVal(r.querySelector('.mxcrp').dataset.id)||top; c+=a; if(!sp) crMissing=true; else crTxt.push(money(a)+' '+sp); crParts.push({mode:'CREDIT',amount:a,party:sp}); });
+  var left=Math.round((t-b-c-o-o2-k)*100)/100, parts=[];
+  if(b>0) parts.push({mode:'BANK',amount:b}); parts=parts.concat(crParts);
+  if(o>0) parts.push({mode:'PERSON',amount:o,person:whoVal('mxWho')}); if(o2>0) parts.push({mode:'PERSON',amount:o2,person:whoVal('mxWho2')}); if(k>0) parts.push({mode:'COUNTER',amount:k});
+  if($('mxCrInfo')){ $('mxCrInfo').style.color = crMissing ? '#C0392B' : 'var(--navy)';
+    $('mxCrInfo').textContent = c>0 ? (crMissing ? '⚠ write SUPPLIER name for each credit line' : 'CREDIT → '+crTxt.join(' · ')) : ''; }
+  if($('mxWhoBox')) $('mxWhoBox').classList.toggle('hidden', !(o>0));
+  if($('mxWho2Box')) $('mxWho2Box').classList.toggle('hidden', !(o2>0));
+  if($('mxInfo')){ $('mxInfo').style.color = Math.abs(left)<0.01 ? 'var(--green,#1a7f4b)' : '#C0392B';
+    $('mxInfo').textContent = 'BILL '+money(t)+' · entered '+money(t-left)+(Math.abs(left)<0.01?' ✓ matches':' · '+(left>0?'left ':'too much ')+money(Math.abs(left))); }
+  return {parts:parts,left:left,credit:c,crMissing:crMissing};
+}
+function savePurchase(){
+  var t = val('pTotal'); if(!(Number(t)>0)){ toast('Enter total amount', true); return; }
+  if(VSPLIT && VSPLIT.vat > Number(t)){ toast('VAT is more than total — tap VAT / NON VAT again', true); openVat(); return; }
+  if(PMODE==='CREDIT' && !supVal('pParty')){ toast('Choose supplier for credit', true); return; }
+  var parts = null;
+  if(PMODE==='MIX'){
+    var m = mixCalc(); parts = m.parts;
+    if(parts.length<2){ toast('Enter at least 2 parts (e.g. bank + credit)', true); return; }
+    if(Math.abs(m.left)>0.009){ toast('Parts do not match total — '+(m.left>0?'still '+money(m.left)+' left':'too much by '+money(-m.left)), true); return; }
+    if(m.crMissing){ toast('Write supplier name for each credit line', true); return; }
+    var pp=parts.filter(function(x){return x.mode==='PERSON';}); if(pp.length===2 && pp[0].person===pp[1].person){ toast('Person 1 and Person 2 are the same — choose different names', true); return; }
+  }
+  call('savePurchase', {date:val('pDate'), total:t, split:!!VSPLIT, vat:VSPLIT?VSPLIT.vat:t, note:val('pNote'), mode:PMODE==='MIX'?'BANK':PMODE, parts:parts, party:supVal('pParty'), counterAmt:val('pCtrAmt'), person:whoVal('pWho'), fixId:FIXID},
+    function(){ FIXID=''; toast('Saved ✓'); refresh(); });
+}
+var EMODE='SHOP';
+function setEMode(b){ EMODE=b.getAttribute('data-m'); [].forEach.call($('eMode').children,function(x){x.classList.toggle('on',x===b);}); $('eShop').classList.toggle('hidden',EMODE==='PERSON'); $('ePerson').classList.toggle('hidden',EMODE!=='PERSON'); }
+function saveExpense(){
+  if(!eCatVal()){ toast('Choose expense name', true); return; }
+  if(!(Number(val('eAmt'))>0)){ toast('Enter amount', true); return; }
+  var eon = $('eMode') && $('eMode').querySelector('.on'), own = S.role!=='STAFF' && eon && eon.getAttribute('data-m')==='PERSON';
+  call('saveExpense', {date:val('eDate'), category:eCatVal(), amount:val('eAmt'), note:val('eNote'), mode: own?'PERSON':'', person: own?whoVal('eWho'):'', counter:S.role==='STAFF'?true:(!own && $('eCtr').checked), counterAmt:S.role==='STAFF'?'':val('eCtrAmt')},
+    function(){ toast('Saved ✓'); refresh(); });
+}
+function saveCashout(){
+  if(!(Number(val('cAmt'))>0)){ toast('Enter amount', true); return; }
+  call('saveCashout', {date:val('cDate'), reason:val('cReason'), amount:val('cAmt'), note:val('cNote')}, function(){ toast('Saved ✓'); refresh(); });
+}
+function saveCreditor(){
+  call('saveCreditor', {date:val('crDate'), party:supVal('crParty'), amount:val('crAmt'), counter:S.role==='STAFF'?true:$('crCtr').checked, counterAmt:S.role==='STAFF'?'':val('crCtrAmt')}, function(){ toast('Saved ✓'); refresh(); });
+}
+function saveBuyer(){
+  if(!(Number(val('bAmt'))>0)){ toast('Enter amount', true); return; }
+  call('saveBuyer', {date:val('bDate'), amount:val('bAmt'), note:val('bNote')}, function(){ toast('Saved ✓'); refresh(); });
+}
+function netCalc(el){ var b=Number(el.dataset.bank)||0, n=el.value===''?null:Number(el.value); el.parentNode.querySelector('.nc').textContent = n==null?'':money(Math.round((b-n)*100)/100); }
+function saveNet(){
+  var items = [].slice.call(document.querySelectorAll('.netrow input')).map(function(i){ return {date:i.dataset.date, net:i.value}; }).filter(function(x){ return x.net!==''; });
+  if(!items.length){ toast('Nothing to save', true); return; }
+  call('saveNet', {items:items}, function(r){ toast('Saved ✓'); refresh(); });
+}
+function delEntry(id){ if(!confirm('Delete this entry?')) return; call('deleteEntry', {id:id}, function(){ toast('Deleted'); refresh(); }); }
+function markCheck(d, ok){ call('markCheck', {date:d, ok:ok}, function(){ refresh(); }); }
+function saveStock(){ call('setStock', {month:MONTH, opening:val('stOpen'), closing:val('stClose'), last:val('stLast')}, function(){ toast('Saved ✓'); refresh(); }); }
+
+$('pin').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+document.addEventListener('input', function(e){ if(e.target && e.target.id==='pTotal'){ if(PMODE==='MIX') mixCalc(); if(VSPLIT && $('pSplitPill')){ var t=Number(e.target.value)||0; $('pSplitPill').textContent = VSPLIT.vat>t ? 'SPLIT AGAIN' : 'VAT '+money(VSPLIT.vat)+' · NON VAT '+money(t-VSPLIT.vat); } } });
+(function(){ var p = load('sh_pin'); if(p){ PIN=p; start(); } else $('login').classList.remove('hidden'); netBanner(); })();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
