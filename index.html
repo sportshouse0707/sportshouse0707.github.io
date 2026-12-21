@@ -141,7 +141,7 @@ function call(action, payload, done, opts){
   opts = opts||{};
   payload = payload||{};
   if(QUEUEABLE[action] && !payload._cid) payload._cid = newCid();
-  if(QUEUEABLE[action] && !IN_GAS && navigator.onLine===false){ queueAdd(action, payload); return; }
+  if(QUEUEABLE[action] && !IN_GAS){ queueAdd(action, payload); queueFlush(); return; }   // save at once on the phone, send in the background (no waiting)
   if(!opts.quiet) document.body.classList.add('loading');
   rawCall(action, payload, function(r){
     document.body.classList.remove('loading');
@@ -160,7 +160,8 @@ function queueGet(){ try{ return JSON.parse(load('sh_queue')||'[]'); }catch(e){ 
 function queueSet(q){ store('sh_queue', q.length?JSON.stringify(q):null); netBanner(); }
 function queueAdd(action, payload){
   var q=queueGet(); q.push({action:action, payload:payload, pin:PIN, at:new Date().toISOString()}); queueSet(q);
-  toast('📵 Saved on this phone ✓ — will send when network comes');
+  if(payload && payload.fixId){ try{ FIXID=''; }catch(e){} }
+  toast(navigator.onLine===false ? '📵 Saved on this phone ✓ — will send when network comes' : 'Saved ✓');
   try{ show(TAB); }catch(e){}
 }
 var FLUSHING=false;
@@ -185,7 +186,7 @@ function netBanner(state, n){
   var q=queueGet().length;
   if(state==='sent'){ b.className='net ok'; b.textContent='✓ Network back — '+n+' entr'+(n>1?'ies':'y')+' sent'; b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; setTimeout(function(){ netBanner(); }, 4000); return; }
   if(navigator.onLine===false){ b.className='net off'; b.textContent='📵 NO NETWORK — entries will be saved on this phone'+(q?' · '+q+' waiting':''); b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; return; }
-  if(q){ b.className='net wait'; b.textContent='⏳ '+q+' entr'+(q>1?'ies':'y')+' waiting · sending…'; b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; return; }
+  if(q){ b.className='net wait'; b.textContent='⏳ Sending '+q+' entr'+(q>1?'ies':'y')+'… അയക്കുന്നു'; b.style.display='block'; document.body.style.paddingTop=b.offsetHeight+'px'; return; }
   b.style.display='none'; document.body.style.paddingTop='';
 }
 window.addEventListener('online', function(){ netBanner(); queueFlush(); });
@@ -274,6 +275,7 @@ function dateField(id){ var d=S.entryDate||S.today, late=d!==S.today;
 function amt(id, label, ph){ return '<label>'+label+'</label><input id="'+id+'" type="number" inputmode="decimal" step="0.01" min="0" placeholder="'+(ph||'0')+'">'; }
 function saleTot(){ var e=$('sTot'); if(!e) return; var t=(Number(val('sCash'))||0)+(Number(val('sBank'))||0); e.textContent=money(Math.round(t*100)/100); }
 document.addEventListener('input', function(ev){ if(ev.target && (ev.target.id==='sCash'||ev.target.id==='sBank')) saleTot(); });
+document.addEventListener('input', function(ev){ var t=ev.target&&ev.target.id; if((t==='bxPAmt'||t==='bxAmt') && $('bxMixHint')){ var r2=(Number(val('bxAmt'))||0)-(Number(val('bxPAmt'))||0); $('bxMixHint').innerHTML='SHOP BANK PAYS ബാങ്കിൽ നിന്ന്: <b>'+money(Math.round(r2*100)/100)+'</b>'; } if((t==='ePAmt'||t==='eAmt') && $('eMixHint')){ var r=(Number(val('eAmt'))||0)-(Number(val('ePAmt'))||0); $('eMixHint').innerHTML='SHOP PAYS കട കൊടുക്കുന്നത്: <b>'+money(Math.round(r*100)/100)+'</b> (bank, or tick counter below)'; } });
 function val(id){ var e=$(id); return e?e.value.trim():''; }
 
 var VIEWS = {
@@ -311,7 +313,7 @@ var VIEWS = {
         '<option value="__NEW">+ NEW NAME (not in list)</option></select>'+
       '<div id="eNewBox" class="hidden"><input id="eCat" type="text" placeholder="NEW EXPENSE NAME" style="text-transform:uppercase;margin-top:6px" oninput="catChanged()"></div><datalist id="cats">'+opts+'</datalist>'+
       amt('eAmt','AMOUNT')+'<label>NOTE (optional)</label><input id="eNote" type="text" style="font-size:15px">'+
-      (S.role==='STAFF'?'<div class="hint" style="font-weight:700;color:var(--navy)">PAID FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></div>':'<label>PAID FROM <span class="ml">എവിടെ നിന്ന്</span></label><div class="seg" id="eMode"><button data-m="SHOP" class="on" onclick="setEMode(this)">SHOP BANK / COUNTER</button><button data-m="PERSON" onclick="setEMode(this)">OWN MONEY സ്വന്തം പൈസ</button></div>'+'<div id="eShop">'+counterBlock('e')+'<div class="hint" id="eAuto"></div></div>'+'<div id="ePerson" class="hidden">'+whoField('eWho')+'<div class="hint">Shop will owe this money back to that person (shows in OWN MONEY / PAY BACK). Bank and counter will not change.</div></div>')+'<button class="btn" onclick="saveExpense()">SAVE</button>'+
+      (S.role==='STAFF'?'<div class="hint" style="font-weight:700;color:var(--navy)">PAID FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></div>':'<label>PAID FROM <span class="ml">എവിടെ നിന്ന്</span></label><div class="seg" id="eMode"><button data-m="SHOP" class="on" onclick="setEMode(this)">SHOP BANK / COUNTER</button><button data-m="PERSON" onclick="setEMode(this)">OWN MONEY സ്വന്തം പൈസ</button><button data-m="MIXED" onclick="setEMode(this)">MIXED രണ്ടും</button></div>'+'<div id="eMix" class="hidden">'+amt('ePAmt','OWN MONEY PART സ്വന്തം പൈസ എത്ര')+'<div class="hint" id="eMixHint">Rest is paid by the shop (bank, or tick counter below).</div></div>'+'<div id="eShop">'+counterBlock('e')+'<div class="hint" id="eAuto"></div></div>'+'<div id="ePerson" class="hidden">'+whoField('eWho')+'<div class="hint">Shop will owe the own-money part back to this person (shows in OWN MONEY / PAY BACK).</div></div>')+'<button class="btn" onclick="saveExpense()">SAVE</button>'+
       '<div class="hint">Tip: tap the 🎤 on your keyboard to speak instead of typing.</div></div>'+
       (S.role==='OWNER' ? renameCard() : '');
   },
@@ -445,17 +447,19 @@ function buyerExpCard(){
     '<label>NAME</label><select id="bxSel" onchange="$(\'bxNewBox\').classList.toggle(\'hidden\', this.value!==\'__NEW\')"><option value="">— choose —</option>'+cats+'<option value="__NEW">+ NEW NAME (not in list)</option></select>'+
     '<div id="bxNewBox" class="hidden"><label>NEW NAME</label><input id="bxCat" type="text" style="text-transform:uppercase" placeholder="KEESE / PLASTIC / RACK"></div>'+
     amt('bxAmt','AMOUNT')+
-    '<label>PAID BY</label><div class="seg" id="bxMode"><button data-x="PERSON" class="on" onclick="setXMode(this)">OWN MONEY</button><button data-x="BANK" onclick="setXMode(this)">SHOP BANK</button></div>'+
+    '<label>PAID BY</label><div class="seg" id="bxMode"><button data-x="PERSON" class="on" onclick="setXMode(this)">OWN MONEY</button><button data-x="BANK" onclick="setXMode(this)">SHOP BANK</button><button data-x="MIXED" onclick="setXMode(this)">MIXED രണ്ടും</button></div>'+
+    '<div id="bxMix" class="hidden">'+amt('bxPAmt','OWN MONEY PART സ്വന്തം പൈസ എത്ര')+'<div class="hint" id="bxMixHint">Rest is paid from SHOP BANK.</div></div>'+
     '<div id="bxWhoBox">'+whoField('bxWho')+'</div>'+
     '<label>NOTE (optional)</label><input id="bxNote" type="text" style="font-size:15px">'+
     '<button class="btn" onclick="saveBuyerExp()">SAVE EXPENSE</button></div>';
 }
-function setXMode(b){ XMODE=b.dataset.x; [].forEach.call($('bxMode').children,function(x){x.classList.toggle('on',x===b);}); $('bxWhoBox').classList.toggle('hidden', XMODE!=='PERSON'); }
+function setXMode(b){ XMODE=b.dataset.x; [].forEach.call($('bxMode').children,function(x){x.classList.toggle('on',x===b);}); $('bxWhoBox').classList.toggle('hidden', XMODE==='BANK'); $('bxMix').classList.toggle('hidden', XMODE!=='MIXED'); }
 function saveBuyerExp(){
   var sel=val('bxSel'), cat=(sel==='__NEW'?val('bxCat'):sel).toUpperCase().trim(), a=val('bxAmt');
   if(!cat){ toast('Choose expense name', true); return; }
   if(!(Number(a)>0)){ toast('Enter amount', true); return; }
-  call('saveExpense', {date:val('bxDate'), category:cat, amount:a, mode:XMODE, person:XMODE==='PERSON'?whoVal('bxWho'):'', note:val('bxNote'), fixId:FIXID}, function(r){ FIXID=''; toast(r); refresh(); });
+  if(XMODE==='MIXED' && !(Number(val('bxPAmt'))>0 && Number(val('bxPAmt'))<Number(a))){ toast('Own money part must be more than 0 and less than total', true); return; }
+  call('saveExpense', {date:val('bxDate'), category:cat, amount:a, mode:XMODE, person:XMODE!=='BANK'?whoVal('bxWho'):'', personAmt:XMODE==='MIXED'?val('bxPAmt'):'', note:val('bxNote'), fixId:FIXID}, function(r){ FIXID=''; toast(r); refresh(); });
 }
 var CMODE='BANK';
 function whoField(id){
@@ -940,12 +944,13 @@ function savePurchase(){
     function(){ FIXID=''; toast('Saved ✓'); refresh(); });
 }
 var EMODE='SHOP';
-function setEMode(b){ EMODE=b.getAttribute('data-m'); [].forEach.call($('eMode').children,function(x){x.classList.toggle('on',x===b);}); $('eShop').classList.toggle('hidden',EMODE==='PERSON'); $('ePerson').classList.toggle('hidden',EMODE!=='PERSON'); }
+function setEMode(b){ EMODE=b.getAttribute('data-m'); [].forEach.call($('eMode').children,function(x){x.classList.toggle('on',x===b);}); $('eShop').classList.toggle('hidden',EMODE==='PERSON'); $('ePerson').classList.toggle('hidden',EMODE==='SHOP'); $('eMix').classList.toggle('hidden',EMODE!=='MIXED'); }
 function saveExpense(){
   if(!eCatVal()){ toast('Choose expense name', true); return; }
   if(!(Number(val('eAmt'))>0)){ toast('Enter amount', true); return; }
-  var eon = $('eMode') && $('eMode').querySelector('.on'), own = S.role!=='STAFF' && eon && eon.getAttribute('data-m')==='PERSON';
-  call('saveExpense', {date:val('eDate'), category:eCatVal(), amount:val('eAmt'), note:val('eNote'), mode: own?'PERSON':'', person: own?whoVal('eWho'):'', counter:S.role==='STAFF'?true:(!own && $('eCtr').checked), counterAmt:S.role==='STAFF'?'':val('eCtrAmt')},
+  var eon = $('eMode') && $('eMode').querySelector('.on'), em = (S.role!=='STAFF' && eon) ? eon.getAttribute('data-m') : 'SHOP', own = em==='PERSON', mix = em==='MIXED';
+  if(mix && !(Number(val('ePAmt'))>0 && Number(val('ePAmt'))<Number(val('eAmt')))){ toast('Own money part must be more than 0 and less than total', true); return; }
+  call('saveExpense', {date:val('eDate'), category:eCatVal(), amount:val('eAmt'), note:val('eNote'), mode: own?'PERSON':(mix?'MIXED':''), person: (own||mix)?whoVal('eWho'):'', personAmt: mix?val('ePAmt'):'', counter:S.role==='STAFF'?true:(!own && $('eCtr').checked), counterAmt:S.role==='STAFF'?'':val('eCtrAmt')},
     function(){ toast('Saved ✓'); refresh(); });
 }
 function saveCashout(){
