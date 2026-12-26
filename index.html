@@ -376,7 +376,7 @@ var VIEWS = {
     function row(a,b){ return '<div class="it"><div class="l">'+a+'</div><div class="r">'+b+'</div></div>'; }
     var stockCard = has('STOCK') ? stockEditCard() : '<div class="card list"><h3>STOCK · '+esc(m.title)+' <span class="ml">സ്റ്റോക്ക്</span></h3>'+
       row('OPENING STOCK', m.openingStock==null?'–':money(m.openingStock))+row('CLOSING STOCK', m.closingStock==null?'–':money(m.closingStock))+
-      row('LAST MONTH BALANCE', money(m.lastBalance))+(m.savingsNet?row('MOVED TO SAVINGS സേവിങ്സിലേക്ക്', money(m.savingsNet)):'')+row('BALANCE', '<b>'+money(m.balance)+'</b>')+'</div>';
+      row('LAST MONTH BALANCE', money(m.lastBalance))+row('BALANCE', '<b>'+money(m.balance)+'</b>')+'</div>';
     return (has('STOCK')||has('PARTNERS')?'':'<div class="hint" style="text-align:center;margin:0 0 8px">👁 VIEW ONLY</div>')+monthPicker()+
       stockCard+(has('PARTNERS')?partnerCard():'')+withdrawList()+
       '<div class="card"><button class="btn gold" onclick="openPdf(this)">FULL REPORT (PDF)</button></div>';
@@ -717,7 +717,7 @@ function savingsCard(){
   if(own) h+='<div class="two" style="margin-top:10px"><button class="btn small" onclick="svForm(\'IN\')">+ ADD പൈസ ഇടുക</button><button class="btn small line" onclick="svForm(\'OUT\')">− WITHDRAW എടുക്കുക</button></div><div id="svBox"></div>';
   h+=savingsWeeks(v);
   if(v.items.length) h+='<div class="list" style="margin-top:8px"><h3 style="font-size:13px">HISTORY <span class="ml">വിവരം</span></h3>'+v.items.map(function(i){
-      var lab = i.dir==='IN' ? ({KURI:'KURI RECEIVED',BANK:'FROM SHOP BANK',COUNTER:'FROM COUNTER',OTHER:'OTHER'})[i.kind]||i.kind : ({BANK:'BACK TO SHOP BANK',PARTNER:'TO PARTNER',OTHER:'OTHER'})[i.kind]||i.kind;
+      var lab = i.dir==='IN' ? ({KURI:'KURI RECEIVED',BANK:'FROM SHOP BANK',COUNTER:'FROM COUNTER',OTHER:'OTHER'})[i.kind]||i.kind : ({BANK:'BACK TO SHOP BANK',PARTNER:'TO PARTNER',SPLIT:'SPLIT TO PARTNERS',OTHER:'OTHER'})[i.kind]||i.kind;
       return '<div class="it"><div class="l">'+esc(i.date.slice(5))+' · '+(i.dir==='IN'?'+ ':'− ')+esc(lab)+(i.note?'<small>'+esc(i.note)+'</small>':'')+'</div><div class="r" style="color:'+(i.dir==='IN'?'var(--green)':'var(--red,#C0392B)')+'">'+(i.dir==='IN'?'+':'−')+money(i.amount)+'</div></div>'; }).join('')+'</div>';
   if(own) h+='<div style="margin-top:8px"><button class="btn small line" onclick="svPlan()">CHANGE PLAN ✎ (amount / start)</button><div id="svPlanBox"></div></div>';
   return h+'</div>';
@@ -753,7 +753,7 @@ function svBoxSave(n){ var k=$('svBK').querySelector('.on').getAttribute('data-k
 function svHistory(v){
   if(!v.items.length) return '';
   return '<div class="list" style="margin-top:8px"><h3 style="font-size:13px">HISTORY <span class="ml">വിവരം</span></h3>'+v.items.map(function(i){
-      var lab = i.dir==='IN' ? ({KURI:'KURI RECEIVED',BANK:'FROM SHOP BANK',COUNTER:'FROM COUNTER',OTHER:'OTHER'})[i.kind]||i.kind : ({BANK:'BACK TO SHOP BANK',PARTNER:'TO PARTNER',OTHER:'OTHER'})[i.kind]||i.kind;
+      var lab = i.dir==='IN' ? ({KURI:'KURI RECEIVED',BANK:'FROM SHOP BANK',COUNTER:'FROM COUNTER',OTHER:'OTHER'})[i.kind]||i.kind : ({BANK:'BACK TO SHOP BANK',PARTNER:'TO PARTNER',SPLIT:'SPLIT TO PARTNERS',OTHER:'OTHER'})[i.kind]||i.kind;
       return '<div class="it"><div class="l">'+esc(i.date.slice(5))+' · '+(i.dir==='IN'?'+ ':'− ')+esc(lab)+(i.note?'<small>'+esc(i.note)+'</small>':'')+'</div><div class="r" style="color:'+(i.dir==='IN'?'var(--green)':'#C0392B')+'">'+(i.dir==='IN'?'+':'−')+money(i.amount)+'</div></div>'; }).join('')+'</div>';
 }
 function savingsChart(v){
@@ -777,15 +777,18 @@ function savingsWeeks(v){
 function svForm(dir){
   var b=$('svBox'); if(!b) return;
   var kinds = dir==='IN' ? [['KURI','KURI RECEIVED കുറി കിട്ടിയത്'],['BANK','FROM SHOP BANK ബാങ്കിൽ നിന്ന്'],['COUNTER','FROM COUNTER കൗണ്ടറിൽ നിന്ന്'],['OTHER','OTHER മറ്റുള്ളത്']]
-                         : [['BANK','BACK TO SHOP BANK ബാങ്കിലേക്ക്'],['PARTNER','TO A PARTNER പാർട്ണർക്ക്'],['OTHER','OTHER മറ്റുള്ളത്']];
+                         : [['BANK','BACK TO SHOP BANK ബാങ്കിലേക്ക്'],['SPLIT','SPLIT TO ALL PARTNERS ÷'+((S.partnerNames&&S.partnerNames.length)||4)+' എല്ലാവർക്കും വീതിച്ച്'],['PARTNER','TO ONE PARTNER ഒരാൾക്ക്'],['OTHER','OTHER മറ്റുള്ളത്']];
   b.innerHTML='<div style="border:2px solid var(--line);border-radius:10px;padding:10px;margin-top:8px"><div style="font-weight:800;margin-bottom:6px">'+(dir==='IN'?'+ ADD TO SAVINGS':'− WITHDRAW FROM SAVINGS')+'</div>'+
     dateField('svDate')+amt('svAmt','AMOUNT തുക')+
     '<label>'+(dir==='IN'?'FROM എവിടെ നിന്ന്':'TO എങ്ങോട്ട്')+'</label><div class="seg" id="svKind" style="flex-wrap:wrap">'+kinds.map(function(k,i){ return '<button data-k="'+k[0]+'" class="'+(i?'':'on')+'" onclick="svKindSet(this)">'+k[1]+'</button>'; }).join('')+'</div>'+
     '<div id="svWho" class="hidden"><label>PARTNER</label><select id="svPerson">'+(S.partnerNames&&S.partnerNames.length?S.partnerNames:['MUSAVIR','SHAFI','MUJI','SUKKOOR']).map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select></div>'+
+    '<div id="svSplit" class="hint hidden" style="font-weight:800"></div>'+
     '<label>NOTE കുറിപ്പ്</label><input id="svNote" placeholder="'+(dir==='IN'?'e.g. kuri turn 5':'e.g. rack purchase')+'">'+
     '<button class="btn" onclick="svSave(\''+dir+'\')">SAVE</button></div>';
 }
-function svKindSet(bt){ [].forEach.call($('svKind').children,function(x){x.classList.toggle('on',x===bt);}); $('svWho').classList.toggle('hidden', bt.getAttribute('data-k')!=='PARTNER'); }
+function svKindSet(bt){ [].forEach.call($('svKind').children,function(x){x.classList.toggle('on',x===bt);}); $('svWho').classList.toggle('hidden', bt.getAttribute('data-k')!=='PARTNER'); svSplitHint(); }
+function svSplitHint(){ var e=$('svSplit'); if(!e) return; var on=$('svKind').querySelector('.on'), sp=on&&on.getAttribute('data-k')==='SPLIT'; e.classList.toggle('hidden',!sp); if(!sp) return; var ns=(S.partnerNames&&S.partnerNames.length)?S.partnerNames:['MUSAVIR','SHAFI','MUJI','SUKKOOR']; var a=Number(val('svAmt'))||0; e.textContent=ns.join(', ')+' — each ഓരോരുത്തർക്കും '+money(Math.floor(a/ns.length*100)/100); }
+document.addEventListener('input', function(ev){ if(ev.target && ev.target.id==='svAmt') svSplitHint(); });
 function svSave(dir){
   var k=$('svKind').querySelector('.on').getAttribute('data-k');
   if(!(Number(val('svAmt'))>0)){ toast('Enter amount', true); return; }
@@ -832,7 +835,7 @@ function reportBody(r, isLast){
     h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.purchaseVat!=null?'<small>VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+'</small>':''),money(r.purchase))+(r.expenses||[]).map(function(e){return row(esc(e.name),money(e.total));}).join('')+
       row('BANK COMMISSION',money(r.commission))+row('EXP TOTAL',money(r.expTotal),true)+'</div>';
     h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
-      (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+(r.savings?row('MOVED TO SAVINGS <span class="ml">സേവിങ്സിലേക്ക് മാറ്റിയത്</span>',money(r.savings)):'')+row('BALANCE',money(r.balance),true)+
+      (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
       (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
     if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
     return h+(isLast?'':kuriView()+(S.role!=='OWNER'?savingsCard():'')+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
