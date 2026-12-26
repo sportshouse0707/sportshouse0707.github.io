@@ -376,7 +376,7 @@ var VIEWS = {
     function row(a,b){ return '<div class="it"><div class="l">'+a+'</div><div class="r">'+b+'</div></div>'; }
     var stockCard = has('STOCK') ? stockEditCard() : '<div class="card list"><h3>STOCK · '+esc(m.title)+' <span class="ml">സ്റ്റോക്ക്</span></h3>'+
       row('OPENING STOCK', m.openingStock==null?'–':money(m.openingStock))+row('CLOSING STOCK', m.closingStock==null?'–':money(m.closingStock))+
-      row('LAST MONTH BALANCE', money(m.lastBalance))+row('BALANCE', '<b>'+money(m.balance)+'</b>')+'</div>';
+      row('LAST MONTH BALANCE', money(m.lastBalance))+(m.savingsNet?row('MOVED TO SAVINGS സേവിങ്സിലേക്ക്', money(m.savingsNet)):'')+row('BALANCE', '<b>'+money(m.balance)+'</b>')+'</div>';
     return (has('STOCK')||has('PARTNERS')?'':'<div class="hint" style="text-align:center;margin:0 0 8px">👁 VIEW ONLY</div>')+monthPicker()+
       stockCard+(has('PARTNERS')?partnerCard():'')+withdrawList()+
       '<div class="card"><button class="btn gold" onclick="openPdf(this)">FULL REPORT (PDF)</button></div>';
@@ -832,7 +832,7 @@ function reportBody(r, isLast){
     h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.purchaseVat!=null?'<small>VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+'</small>':''),money(r.purchase))+(r.expenses||[]).map(function(e){return row(esc(e.name),money(e.total));}).join('')+
       row('BANK COMMISSION',money(r.commission))+row('EXP TOTAL',money(r.expTotal),true)+'</div>';
     h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
-      (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
+      (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+(r.savings?row('MOVED TO SAVINGS <span class="ml">സേവിങ്സിലേക്ക് മാറ്റിയത്</span>',money(r.savings)):'')+row('BALANCE',money(r.balance),true)+
       (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
     if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
     return h+(isLast?'':kuriView()+(S.role!=='OWNER'?savingsCard():'')+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
