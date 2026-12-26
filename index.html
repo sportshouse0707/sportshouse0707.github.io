@@ -124,7 +124,7 @@ function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; }
 /* ---------- talking to the server (works inside Apps Script AND from the installed app) ---------- */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyqMO8XisrjF9t8zZ7zbdBJxfdZE4VtkXHH0zTjJqyuD-dWOxqHP-1VrRSAudBx8zoFUg/exec';
 var IN_GAS = (typeof google!=='undefined' && google.script && google.script.run);
-var QUEUEABLE = {saveSavings:1, saveSale:1, savePurchase:1, saveExpense:1, saveCreditor:1, saveCashout:1, saveOwed:1, saveBuyer:1};
+var QUEUEABLE = {payKuri:1, saveSavings:1, saveSale:1, savePurchase:1, saveExpense:1, saveCreditor:1, saveCashout:1, saveOwed:1, saveBuyer:1};
 function newCid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10); }
 function rawCall(action, payload, ok, fail){
   if(IN_GAS){
@@ -398,7 +398,7 @@ var VIEWS = {
     var parties = (S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
     return monthPicker()+
 stockEditCard()+
-      peopleCard()+accessCard()+pinCard()+dayEndCard()+chittyCard()+savingsCard()+partnerCard()+withdrawList()+
+      peopleCard()+accessCard()+pinCard()+dayEndCard()+(S.savings?savingsCard():chittyCard())+partnerCard()+withdrawList()+
       '<div class="card"><h3>SHARE ON WHATSAPP <span class="ml">വാട്സാപ്പിൽ അയക്കാൻ</span></h3>'+
       '<button class="btn gold" onclick="sharePdf(this)">📄 '+esc(m.title)+' PDF → WHATSAPP</button>'+
       '<div class="hint">Makes the month report PDF and opens WhatsApp to send the link. Anyone you send the link to can open it.</div></div>'+
@@ -695,8 +695,8 @@ function saveChitty(isNew){
 }
 function chittyEdit(which){ var e=$('chEdit'); e.innerHTML=chittyForm(S.chitty||{}, which==='new'); e.classList.remove('hidden'); }
 function kuriDots(c){ var d=''; for(var i=1;i<=c.total;i++) d+='<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;margin:3px;font-weight:800;font-size:13px;'+(i<=c.paid?'background:var(--gold);color:var(--navy)':'border:2px solid var(--line);color:var(--muted)')+'">'+i+'</span>'; return d; }
-function kuriView(){
-  var c=S.chitty; if(!c || S.role==='OWNER' || S.role==='STAFF') return '';
+function kuriView(inside){
+  var c=S.chitty; if(!c || S.role==='STAFF' || (S.role==='OWNER' && !inside)) return '';
   var msg = c.left ? (c.paidThisMonth ? 'This month: turn '+c.paid+' taken ✓' : 'This month: turn '+(c.paid+1)+' — take at month end') : 'KURI finished ✓';
   return '<div class="card"><h3>KURI <span class="ml">കുറി — '+c.paid+' / '+c.total+' നറുക്ക്</span></h3><div style="margin:4px 0 6px">'+kuriDots(c)+'</div>'+
     '<div class="hint" style="font-weight:700;color:'+(c.paidThisMonth||!c.left?'var(--green)':'#B7791F')+'">'+msg+'</div>'+
@@ -706,7 +706,7 @@ function kuriView(){
 function savingsCard(){
   var v=S.savings; if(!v || S.role==='STAFF') return '';
   var own = S.role==='OWNER';
-  var h='<div class="card"><h3>SAVINGS <span class="ml">സേവിങ്സ്</span></h3>'+
+  var h='<div class="card"><h3>SAVINGS & KURI <span class="ml">സേവിങ്സ് · കുറി</span></h3>'+
     '<div class="kpi"><div><small>SAVINGS NOW ഇപ്പോഴുള്ളത്</small><b>'+money(v.balance)+'</b></div><div><small>FROM KURI കുറിയിൽ നിന്ന്</small><b>'+money(v.kuri)+'</b></div>'+
     '<div><small>PLAN '+esc(v.start.slice(0,4))+' ലക്ഷ്യം</small><b>'+money(v.target)+'</b></div><div><small>'+(v.mode==='GROWING'?'THIS WEEK ഈ ആഴ്ച':'EVERY WEEK ആഴ്ചയിൽ')+'</small><b>'+money(v.perWeek)+'</b></div></div>'+(v.mode==='GROWING'?'<div class="hint">GROWING plan: week 1 = '+money(v.weeks[0].plan)+', a little more every week, week 52 = '+money(v.weeks[51].plan)+'</div>':'');
   if(v.mode==='BOXES') return h.replace(/<div class="kpi">[\s\S]*$/,'')+savingsBoxes(v, own);
@@ -716,11 +716,72 @@ function savingsCard(){
   h+=savingsChart(v);
   if(own) h+='<div class="two" style="margin-top:10px"><button class="btn small" onclick="svForm(\'IN\')">+ ADD പൈസ ഇടുക</button><button class="btn small line" onclick="svForm(\'OUT\')">− WITHDRAW എടുക്കുക</button></div><div id="svBox"></div>';
   h+=savingsWeeks(v);
+  h+=kuriInside(own);
   if(v.items.length) h+='<div class="list" style="margin-top:8px"><h3 style="font-size:13px">HISTORY <span class="ml">വിവരം</span></h3>'+v.items.map(function(i){
       var lab = i.dir==='IN' ? ({KURI:'KURI RECEIVED',BANK:'FROM SHOP BANK',COUNTER:'FROM COUNTER',OTHER:'OTHER'})[i.kind]||i.kind : ({BANK:'BACK TO SHOP BANK',PARTNER:'TO PARTNER',SPLIT:'SPLIT TO PARTNERS',OTHER:'OTHER'})[i.kind]||i.kind;
       return '<div class="it"><div class="l">'+esc(i.date.slice(5))+' · '+(i.dir==='IN'?'+ ':'− ')+esc(lab)+(i.note?'<small>'+esc(i.note)+'</small>':'')+'</div><div class="r" style="color:'+(i.dir==='IN'?'var(--green)':'var(--red,#C0392B)')+'">'+(i.dir==='IN'?'+':'−')+money(i.amount)+'</div></div>'; }).join('')+'</div>';
   if(own) h+='<div style="margin-top:8px"><button class="btn small line" onclick="svPlan()">CHANGE PLAN ✎ (amount / start)</button><div id="svPlanBox"></div></div>';
   return h+'</div>';
+}
+function kurisBlock(own){
+  var K=S.kuris||[];
+  var h='<div style="border-top:2px dashed var(--line);margin-top:14px;padding-top:10px"><h3 style="margin:0 0 6px">KURI <span class="ml">കുറി</span></h3>';
+  if(!K.length) h+='<div class="hint">No kuri yet.</div>';
+  K.forEach(function(k){
+    var dots='';
+    for(var t=1;t<=k.total;t++){ var paid=t<=k.paid, wait=k.waiting.indexOf(t)>=0, nxt=t===k.next;
+      if(k.waiting.length) nxt=false;
+      dots+='<span '+(own&&nxt?'onclick="kuriPay(\''+k.id+'\')" ':'')+'style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;margin:3px;font-weight:800;font-size:13px;'+
+        (paid?'background:var(--gold);color:var(--navy)':wait?'background:#FFE9B0;color:#7a5200;border:2px solid #E0A800':nxt?'border:3px solid var(--navy);color:var(--navy);cursor:'+(own?'pointer':'default'):'border:2px solid var(--line);color:var(--muted)')+'">'+(wait?'⏳':t)+'</span>'; }
+    var msg = !k.next && !k.waiting.length ? '<span style="color:var(--green)">KURI finished ✓</span>'
+      : k.waiting.length ? '<span style="color:#B7791F">Turn '+k.waiting.join(', ')+' waiting for OK ⏳</span>'
+      : (own ? 'Next: turn '+k.next+' — tap the circle to pay '+money(k.amount) : 'Next: turn '+k.next);
+    h+='<div style="background:var(--bg);border-radius:10px;padding:10px;margin-top:8px"><div style="display:flex;justify-content:space-between;font-weight:800"><span>'+esc(k.name)+'</span><span>'+k.paid+' / '+k.total+' · '+money(k.amount)+'</span></div>'+
+      '<div style="margin:4px 0">'+dots+'</div><div class="hint" style="font-weight:700;margin:2px 0">'+msg+'</div>'+
+      '<div class="hint">Paid '+money(k.paidAmount)+' · still to pay '+money(k.leftAmount)+(k.received?' · <b style="color:var(--green)">received '+money(k.received)+' → savings</b>':'')+'</div>'+
+      (own?'<div class="two" style="margin-top:6px"><button class="btn small" onclick="kuriGot(\''+k.id+'\')">KURI കിട്ടി ✓</button><button class="btn small line" onclick="kuriEdit(\''+k.id+'\')">EDIT ✎</button></div>':'')+
+      '<div id="kuBox_'+k.id+'"></div></div>';
+  });
+  if(own) h+='<button class="btn small line" style="margin-top:8px" onclick="kuriEdit(\'\')">+ NEW KURI പുതിയ കുറി</button><div id="kuBox_new"></div>';
+  return h+'</div>';
+}
+function kuriFind(id){ return (S.kuris||[]).filter(function(k){ return k.id===id; })[0]; }
+function kuriPay(id){
+  var k=kuriFind(id); if(!k||!k.next) return;
+  $('kuBox_'+id).innerHTML='<div style="border:2px solid var(--gold);border-radius:10px;padding:10px;margin-top:8px;background:#fff"><div style="font-weight:800">'+esc(k.name)+' · TURN '+k.next+' → PAY '+money(k.amount)+'</div>'+dateField('kuDate')+
+    '<label>PAID FROM എവിടെ നിന്ന്</label><div class="seg" id="kuMode"><button data-m="BANK" class="on" onclick="kuMode(this)">SHOP BANK</button><button data-m="COUNTER" onclick="kuMode(this)">COUNTER</button><button data-m="PERSON" onclick="kuMode(this)">OWN MONEY</button></div>'+
+    '<div id="kuWho" class="hidden">'+whoField('kuWhoSel')+'</div>'+
+    '<div class="hint">Goes to Expense as KURI '+money(k.amount)+' — Haneefa kaka OKs it.</div>'+
+    '<div class="two" style="margin-top:8px"><button class="btn" onclick="kuriPaySave(\''+id+'\')">✓ PAY TURN '+k.next+'</button><button class="btn line" onclick="$(\'kuBox_'+id+'\').innerHTML=\'\'">CANCEL</button></div></div>';
+}
+function kuMode(b){ [].forEach.call($('kuMode').children,function(x){x.classList.toggle('on',x===b);}); $('kuWho').classList.toggle('hidden', b.getAttribute('data-m')!=='PERSON'); }
+function kuriPaySave(id){ var m=$('kuMode').querySelector('.on').getAttribute('data-m');
+  call('payKuri',{id:id, date:val('kuDate'), mode:m, person:m==='PERSON'?whoVal('kuWhoSel'):''}, function(r){ toast(r); refresh(); }); }
+function kuriGot(id){
+  var k=kuriFind(id);
+  $('kuBox_'+id).innerHTML='<div style="border:2px solid var(--green);border-radius:10px;padding:10px;margin-top:8px;background:#fff"><div style="font-weight:800">'+esc(k.name)+' — KURI RECEIVED → SAVINGS</div>'+dateField('kgDate')+amt('kgAmt','AMOUNT RECEIVED കിട്ടിയ തുക')+
+    '<div class="two" style="margin-top:8px"><button class="btn" onclick="kuriGotSave(\''+id+'\')">✓ ADD TO SAVINGS</button><button class="btn line" onclick="$(\'kuBox_'+id+'\').innerHTML=\'\'">CANCEL</button></div></div>';
+  $('kgAmt').value = k.amount*k.total;
+}
+function kuriGotSave(id){ if(!(Number(val('kgAmt'))>0)){ toast('Enter amount', true); return; } var k=kuriFind(id);
+  call('saveSavings',{date:val('kgDate'), dir:'IN', kind:'KURI', kuriId:id, amount:val('kgAmt'), note:k.name+' received'}, function(r){ toast(r); refresh(); }); }
+function kuriEdit(id){
+  var k = id ? kuriFind(id) : {name:'', total:'', amount:'', openingPaid:0, start:S.today}, box = $('kuBox_'+(id||'new'));
+  box.innerHTML='<div style="border:2px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;background:#fff"><div style="font-weight:800">'+(id?'EDIT '+esc(k.name):'NEW KURI')+'</div>'+
+    '<label>NAME പേര്</label><input id="kuN" style="text-transform:uppercase" placeholder="e.g. KURI 2 / SHAFI KURI" value="'+esc(k.name||'')+'">'+
+    amt('kuT','TOTAL TURNS ആകെ നറുക്ക്')+amt('kuA','AMOUNT EACH TURN ഒരു തവണ')+amt('kuP','ALREADY PAID TURNS ഇതുവരെ അടച്ചത്')+
+    '<label>START (entries from this date count)</label><input type="date" id="kuS" value="'+esc(k.start||S.today)+'">'+
+    '<div class="two" style="margin-top:8px"><button class="btn" onclick="kuriEditSave(\''+(id||'')+'\')">SAVE</button>'+(id?'<button class="btn line" onclick="if(confirmDel()) call(\'deleteKuri\',{id:\''+id+'\'},function(r){toast(r);refresh();})">REMOVE</button>':'<button class="btn line" onclick="$(\'kuBox_new\').innerHTML=\'\'">CANCEL</button>')+'</div></div>';
+  if(id){ $('kuT').value=k.total; $('kuA').value=k.amount; $('kuP').value=k.openingPaid; }
+}
+function confirmDel(){ var b=event&&event.target; if(b && b.getAttribute('data-sure')) return true; if(b){ b.setAttribute('data-sure','1'); b.textContent='TAP AGAIN TO REMOVE'; } return false; }
+function kuriEditSave(id){ call('saveKuri',{id:id, name:val('kuN'), total:val('kuT'), amount:val('kuA'), openingPaid:val('kuP'), start:val('kuS')}, function(r){ toast(r); refresh(); }); }
+function kuriInside(own){
+  if(S.kuris) return kurisBlock(own);
+  var h = own ? chittyCard() : kuriView(true); if(!h) return '';
+  h = h.replace(/^<div class="card">/,'').replace(/<\/div>$/,'');
+  return '<div style="border-top:2px dashed var(--line);margin-top:14px;padding-top:10px">'+h+
+    (own && S.chitty ? '<button class="btn small" style="margin-top:8px" onclick="svForm(\'IN\');$(\'svBox\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">KURI കിട്ടി ✓ → ADD TO SAVINGS</button>' : '')+'</div>';
 }
 function savingsBoxes(v, own){
   var b=v.boxes, pct=Math.round(b.saved/v.target*100), cells='';
@@ -735,6 +796,7 @@ function savingsBoxes(v, own){
     (own?'<div class="hint">Put any box amount aside (any order) and tap that box. ഏത് കളം വേണമെങ്കിലും — ആ തുക മാറ്റിവെച്ച് കളത്തിൽ തൊടുക.</div>':'')+
     '<div style="display:grid;grid-template-columns:repeat('+(b.count<=60?8:10)+',1fr);gap:4px;margin-top:8px">'+cells+'</div>'+
     '<div id="svBoxPick"></div>'+
+    kuriInside(own)+
     (own?'<div class="two" style="margin-top:10px"><button class="btn small" onclick="svForm(\'IN\')">+ ADD OTHER (KURI etc.)</button><button class="btn small line" onclick="svForm(\'OUT\')">− WITHDRAW എടുക്കുക</button></div><div id="svBox"></div>':'')+
     svHistory(v)+(own?'<div style="margin-top:8px"><button class="btn small line" onclick="svPlan()">CHANGE PLAN ✎</button><div id="svPlanBox"></div></div>':'')+'</div>';
 }
@@ -838,7 +900,7 @@ function reportBody(r, isLast){
       (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
       (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
     if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
-    return h+(isLast?'':kuriView()+(S.role!=='OWNER'?savingsCard():'')+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
+    return h+(isLast?'':(S.role!=='OWNER'&&S.savings?savingsCard():kuriView())+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
 }
 function yearGraph(r){
   var y=r.year||[]; if(!y.some(function(x){return x.has;})) return '';
