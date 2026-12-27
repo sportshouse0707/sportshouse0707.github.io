@@ -222,7 +222,7 @@ function refresh(cb, quiet){
 
 var TABS = {
   STAFF:[['sale','Sale'],['purchase','Purchase'],['expense','Expense'],['cashout','Cash out'],['list','Entries'],['report','Report']],
-  OWNER:[['net','Net Bank'],['sale','Sale'],['purchase','Purchase'],['expense','Expense'],['cashout','Cash out'],['list','Entries'],['team','Purchase team'],['more','Month / Partners']],
+  OWNER:[['net','Net Bank'],['sale','Sale'],['purchase','Purchase'],['expense','Expense'],['cashout','Cash out'],['list','Entries'],['team','Purchase team'],['more','Report'],['controls','⚙ Controls']],
   BUYER:[['buyer','Purchase'],['netview','Net Bank'],['list','Entries'],['report','Report'],['monthview','Month / Partners']],
   PARTNER:[['report','Report']]
 };
@@ -246,6 +246,7 @@ function bankCard(){
     '<div><small>NET BANK IN</small><b>'+money(b.received)+'</b></div><div><small>PAID FROM BANK</small><b>'+money(b.paid)+'</b></div></div>'+
     '<div class="hint" style="color:#C9D3E0">IN − PAID = '+money(b.balance)+' (minus is OK — bank + counter are added together in the month BALANCE)</div>'+
     (b.pendingGross?'<div class="hint" style="color:#C9D3E0">+ about '+money(b.pendingGross)+' still to come (net bank not entered)</div>':'')+
+    (b.prevMinus?(b.prevMinus.settled?'<div class="hint" style="color:#9BE3B4;font-weight:800">✓ Last month bank minus '+money(b.prevMinus.amount)+' is settled</div>':'<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:#FFE9B0;color:#3a2a00;font-weight:800;font-size:13px">⚠ LAST MONTH BANK MINUS '+money(b.prevMinus.amount)+' — still to settle '+money(b.prevMinus.left)+'<div style="font-weight:600">കഴിഞ്ഞ മാസം ബാങ്ക് മൈനസ് — ഈ മാസത്തെ ബാങ്കിൽ നിന്ന് തീരും വരെ ഇവിടെ കാണും. Counter cash put in bank? → Cash out → PUT IN BANK</div></div>'):'')+
     ((b.items&&b.items.length)?'<button class="btn small line" style="margin-top:10px;color:#fff;background:transparent;border:1px solid #C9D3E0;width:100%" onclick="var e=$(\'bnkDet\');e.classList.toggle(\'hidden\');this.textContent=e.classList.contains(\'hidden\')?\'WHAT WAS PAID? എന്തിനൊക്കെ ▾\':\'HIDE ▴\'">WHAT WAS PAID? എന്തിനൊക്കെ ▾</button>'+
       '<div id="bnkDet" class="hidden" style="margin-top:10px;font-size:13px;color:#E6ECF3">'+b.items.map(function(i){ return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.12)"><span>'+i.date.split('-').reverse().slice(0,2).join('/')+' · '+esc(i.what)+(i.note&&i.note!=='imported'?' <small>('+esc(i.note)+')</small>':'')+'</span><span>'+money(i.amount)+'</span></div>'; }).join('')+
       '<div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:800"><span>= PAID FROM BANK</span><span>'+money(b.paid)+'</span></div></div>':'')+'</div>';
@@ -288,7 +289,7 @@ var VIEWS = {
   purchase: function(){
     var parties = (S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
     var sup = (S.suppliers||[]).filter(function(o){return o.balance;}).map(function(o){ return '<div class="it"><div class="l">'+esc(o.name)+'</div><div class="r">'+money(o.balance)+'</div></div>'; }).join('');
-    return (S.role==='OWNER'?bankCard():'')+pendingCard()+drawerCard()+purchVatCard()+'<div class="card"><h3>PURCHASE <span class="ml">പർച്ചേസ്</span></h3>'+dateField('pDate')+
+    return (S.role==='OWNER'?bankCard():'')+pendingCard()+(S.role==='STAFF'?fyiCard('PUR'):'')+drawerCard()+purchVatCard()+'<div class="card"><h3>PURCHASE <span class="ml">പർച്ചേസ്</span></h3>'+dateField('pDate')+
       amt('pTotal','TOTAL AMOUNT')+
       '<div id="pSplitInfo" class="chk" onclick="openVat()"><span class="pill" id="pSplitPill">ALL VAT</span><span style="font-size:13px">Tap to split VAT / NON VAT</span></div>'+
       '<label>SUPPLIER (optional, needed for credit)</label>'+supSel('pParty','mixCalc()')+'<datalist id="parties">'+parties+'</datalist>'+
@@ -307,7 +308,7 @@ var VIEWS = {
   },
   expense: function(){
     var opts = (S.categories||[]).map(function(c){ return '<option value="'+esc(c.name)+'">'; }).join('');
-    return pendingCard('EXP')+drawerCard()+kuriView()+'<div class="card"><h3>EXPENSE <span class="ml">ചിലവ്</span></h3>'+dateField('eDate')+
+    return pendingCard('EXP')+(S.role==='STAFF'?fyiCard('EXP'):'')+drawerCard()+kuriView()+'<div class="card"><h3>EXPENSE <span class="ml">ചിലവ്</span></h3>'+dateField('eDate')+
       '<label>NAME</label><select id="eSel" onchange="$(\'eNewBox\').classList.toggle(\'hidden\', this.value!==\'__NEW\');catChanged()"><option value="">— choose —</option>'+
         (S.categories||[]).map(function(c){ return c.name; }).sort().map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join('')+
         '<option value="__NEW">+ NEW NAME (not in list)</option></select>'+
@@ -315,7 +316,7 @@ var VIEWS = {
       amt('eAmt','AMOUNT')+'<label>NOTE (optional)</label><input id="eNote" type="text" style="font-size:15px">'+
       (S.role==='STAFF'?'<div class="hint" style="font-weight:700;color:var(--navy)">PAID FROM COUNTER CASH <span class="ml">കൗണ്ടറിൽ നിന്ന്</span></div>':'<label>PAID FROM <span class="ml">എവിടെ നിന്ന്</span></label><div class="seg" id="eMode"><button data-m="SHOP" class="on" onclick="setEMode(this)">SHOP BANK / COUNTER</button><button data-m="PERSON" onclick="setEMode(this)">OWN MONEY സ്വന്തം പൈസ</button><button data-m="MIXED" onclick="setEMode(this)">MIXED രണ്ടും</button></div>'+'<div id="eMix" class="hidden">'+amt('ePAmt','OWN MONEY PART സ്വന്തം പൈസ എത്ര')+'<div class="hint" id="eMixHint">Rest is paid by the shop (bank, or tick counter below).</div></div>'+'<div id="eShop">'+counterBlock('e')+'<div class="hint" id="eAuto"></div></div>'+'<div id="ePerson" class="hidden">'+whoField('eWho')+'<div class="hint">Shop will owe the own-money part back to this person (shows in OWN MONEY / PAY BACK).</div></div>')+'<button class="btn" onclick="saveExpense()">SAVE</button>'+
       '<div class="hint">Tip: tap the 🎤 on your keyboard to speak instead of typing.</div></div>'+
-      (S.role==='OWNER' ? renameCard() : '');
+      '';
   },
   cashout: function(){
     var opts = (S.reasons||[]).map(function(r){ return '<option>'+esc(r)+'</option>'; }).join('');
@@ -393,28 +394,36 @@ var VIEWS = {
     });
     return h+'</div>';
   },
-  more: function(){
-    var i = S.info||{}, m=S.month;
-    var parties = (S.parties||[]).map(function(p){ return '<option value="'+esc(p)+'">'; }).join('');
-    return monthPicker()+
-stockEditCard()+
-      peopleCard()+accessCard()+pinCard()+dayEndCard()+(S.savings?savingsCard():chittyCard())+partnerCard()+withdrawList()+
-      '<div class="card"><h3>SHARE ON WHATSAPP <span class="ml">വാട്സാപ്പിൽ അയക്കാൻ</span></h3>'+
-      '<button class="btn gold" onclick="sharePdf(this)">📄 '+esc(m.title)+' PDF → WHATSAPP</button>'+
-      '<div class="hint">Makes the month report PDF and opens WhatsApp to send the link. Anyone you send the link to can open it.</div></div>'+
-      '<div class="card"><h3>PARTNERS</h3>'+
-      '<button class="btn line" onclick="call(\'syncPartners\',{},function(r){toast(r)})">UPDATE PARTNER SHEET NOW</button>'+
-      '<button class="btn gold" onclick="if(confirm(\'Email '+esc(m.title)+' PDF to the shop email now?\'))call(\'sendPdf\',{month:MONTH},function(r){toast(r)})">EMAIL '+esc(m.title)+' PDF NOW</button>'+
-      '<div class="hint">Every month on the 2nd, last month\'s PDF is emailed automatically.</div>'+
+  controls: function(){   // app controls: people, access, PINs, day close, names — kept away from the reports
+    return '<div class="card" style="background:var(--navy);color:#fff"><h3 style="color:#fff">⚙ APP CONTROLS <span class="ml" style="color:#C9D3E0">ആപ്പ് നിയന്ത്രണം</span></h3><div class="hint" style="color:#C9D3E0">People, access, PINs and settings. Reports are in Month / Partners.</div></div>'+
+      peopleCard()+accessCard()+pinCard()+emailCard()+dayEndCard()+renameCard();
+  },
+  more: function(){   // REPORT page for admin: the same clean report everyone sees, tools folded underneath
+    var m=S.month;
+    return monthPicker()+ownerReport()+
+      '<div class="card"><div class="two"><button class="btn gold" onclick="sharePdf(this)">📄 FULL PDF → WHATSAPP<small style="display:block;font-weight:400">partners · പാർട്ണർമാർക്ക്</small></button>'+
+      '<button class="btn" onclick="sharePdf(this,true)">📄 STAFF PDF → WHATSAPP<small style="display:block;font-weight:400">no kuri / savings · കുറി ഇല്ല</small></button></div>'+
+      '<div class="two" style="margin-top:8px">'+
+      '<button class="btn line" onclick="if(confirm(\'Email '+esc(m.title)+' PDF now?\'))call(\'sendPdf\',{month:MONTH},function(r){toast(r)})">✉ EMAIL PDF</button></div></div>'+
+      (S.savings?savingsCard():chittyCard())+
+      '<div class="card"><button class="btn line" style="width:100%" onclick="var e=$(\'moreTools\');e.classList.toggle(\'hidden\');this.textContent=e.classList.contains(\'hidden\')?\'✎ EDIT THIS MONTH (stock, partner share) ▾\':\'CLOSE ▴\'">✎ EDIT THIS MONTH (stock, partner share) ▾</button>'+
+      '<div id="moreTools" class="hidden">'+stockEditCard()+partnerCard()+withdrawList()+
+      '<div class="card"><h3>SHEETS</h3><button class="btn line" onclick="call(\'syncPartners\',{},function(r){toast(r)})">UPDATE PARTNER SHEET NOW</button>'+
       (S.sheetUrl?'<a class="btn line" style="display:block;text-align:center;text-decoration:none" href="'+S.sheetUrl+'" target="_blank">OPEN FULL SHEET</a>':'')+
       (S.partnerUrl?'<a class="btn line" style="display:block;text-align:center;text-decoration:none" href="'+S.partnerUrl+'" target="_blank">OPEN PARTNER SHEET</a>':'')+
-      '</div>';
+      '<div class="hint">Email goes only when you press ✉ EMAIL PDF.</div></div></div></div>';
   },
   buyer: function(){
     if(S.role!=='BUYER') return VIEWS_buyerOwner();
     return rejectedCard() + (has('OKBILL')?pendingCard()+pendingCard('EXP'):'') + purchVatCard() + buyerPurchaseCard() + buyerExpCard() + myPurchaseList() + buyerPayCard() + supplierCard() + owedView();
   }
 };
+function ownerReport(){
+  var m=S.month; if(!m) return '';
+  var r={hasReport:true, mk:m.mk, title:m.title, netSales:m.netSales, expTotal:m.expTotal, cash:m.cash, bank:m.bank, purchase:m.purchasePaid, creditBuy:m.creditBuy, creditorTotal:m.creditorTotal, creditors:m.creditors, purchaseVat:m.vat, purchaseNonVat:m.nonvat,
+         expenses:(m.expenses||[]).filter(function(e){ return e.total; }), commission:m.commission, lastBalance:m.lastBalance, withdrawal:m.partnerTotal, distributed:m.distributed, balance:m.balance, year:m.year||[], suppliers:m.suppliers||[]};
+  return reportBody(r, false);
+}
 function purchVatCard(){
   var m=S.month||{}, r=S.report||{}, v, n, t, ttl;
   if(m.vat!=null && m.nonvat!=null){ v=m.vat; n=m.nonvat; t=m.purchaseTotal!=null?m.purchaseTotal:v+n; ttl=m.title; }
@@ -723,6 +732,22 @@ function savingsCard(){
   if(own) h+='<div style="margin-top:8px"><button class="btn small line" onclick="svPlan()">CHANGE PLAN ✎ (amount / start)</button><div id="svPlanBox"></div></div>';
   return h+'</div>';
 }
+function emailCard(){
+  return '<div class="card"><h3>REPORT EMAIL <span class="ml">റിപ്പോർട്ട് അയക്കേണ്ട ഇമെയിൽ</span></h3>'+
+    '<div class="hint">The month PDF goes to these emails only when you press ✉ EMAIL PDF on the Report page (nothing is sent automatically). More than one: put a comma between.</div>'+
+    '<input id="repEmail" type="email" placeholder="sportshouse0707@gmail.com" value="'+esc(S.reportEmail||'')+'" style="text-transform:none">'+
+    '<button class="btn" style="margin-top:8px" onclick="call(\'setReportEmail\',{email:val(\'repEmail\')},function(r){toast(r);refresh();})">SAVE EMAIL</button></div>';
+}
+function fyiCard(kind){
+  var L=(S.adminFyi||[]).filter(function(x){ return kind==='EXP' ? x.type==='EXPENSE' : x.type==='PURCHASE'; });
+  var seen={}; try{ seen=JSON.parse(load('sh_fyi_seen')||'{}'); }catch(e){}
+  var nw=L.filter(function(x){ return !seen[x.id]; }); if(!nw.length) return '';
+  return '<div class="card" style="border:2px solid #4A90D9"><h3>🔔 ADMIN ENTERED <span class="ml">അഡ്മിൻ ചേർത്തത് — കാണാൻ മാത്രം</span></h3>'+
+    nw.map(function(x){ var how = x.mode==='PERSON' ? 'OWN MONEY' : (x.counter ? (x.counter>=x.amount?'COUNTER':'COUNTER '+money(x.counter)+' + BANK') : 'BANK');
+      return '<div class="it"><div class="l">'+esc(x.date.slice(5))+' · '+esc(x.cat)+'<small>'+how+(x.note?' · '+esc(x.note):'')+'</small></div><div class="r">'+money(x.amount)+'</div></div>'; }).join('')+
+    '<button class="btn small" style="margin-top:8px" onclick="fyiSeen(\''+kind+'\')">SEEN ✓ കണ്ടു</button></div>';
+}
+function fyiSeen(kind){ var seen={}; try{ seen=JSON.parse(load('sh_fyi_seen')||'{}'); }catch(e){} (S.adminFyi||[]).forEach(function(x){ seen[x.id]=1; }); store('sh_fyi_seen', JSON.stringify(seen)); show(TAB); }
 function kurisBlock(own){
   var K=S.kuris||[];
   var h='<div style="border-top:2px dashed var(--line);margin-top:14px;padding-top:10px"><h3 style="margin:0 0 6px">KURI <span class="ml">കുറി</span></h3>';
@@ -751,7 +776,7 @@ function kuriPay(id){
   $('kuBox_'+id).innerHTML='<div style="border:2px solid var(--gold);border-radius:10px;padding:10px;margin-top:8px;background:#fff"><div style="font-weight:800">'+esc(k.name)+' · TURN '+k.next+' → PAY '+money(k.amount)+'</div>'+dateField('kuDate')+
     '<label>PAID FROM എവിടെ നിന്ന്</label><div class="seg" id="kuMode"><button data-m="BANK" class="on" onclick="kuMode(this)">SHOP BANK</button><button data-m="COUNTER" onclick="kuMode(this)">COUNTER</button><button data-m="PERSON" onclick="kuMode(this)">OWN MONEY</button></div>'+
     '<div id="kuWho" class="hidden">'+whoField('kuWhoSel')+'</div>'+
-    '<div class="hint">Goes to Expense as KURI '+money(k.amount)+' — Haneefa kaka OKs it.</div>'+
+    '<div class="hint">Goes to Expense as KURI '+money(k.amount)+' (Haneefa kaka will see it).</div>'+
     '<div class="two" style="margin-top:8px"><button class="btn" onclick="kuriPaySave(\''+id+'\')">✓ PAY TURN '+k.next+'</button><button class="btn line" onclick="$(\'kuBox_'+id+'\').innerHTML=\'\'">CANCEL</button></div></div>';
 }
 function kuMode(b){ [].forEach.call($('kuMode').children,function(x){x.classList.toggle('on',x===b);}); $('kuWho').classList.toggle('hidden', b.getAttribute('data-m')!=='PERSON'); }
@@ -894,11 +919,13 @@ function reportBody(r, isLast){
     h+='<div class="card"><h3>'+esc(r.title)+' <span class="ml">മാസ റിപ്പോർട്ട്</span></h3><div class="kpi">'+
       '<div><small>NET SALES</small><b>'+money(r.netSales)+'</b></div><div><small>EXP TOTAL</small><b>'+money(r.expTotal)+'</b></div>'+
       '<div><small>CASH</small><b>'+money(r.cash)+'</b></div><div><small>BANK</small><b>'+money(r.bank)+'</b></div></div></div>';
-    h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.purchaseVat!=null?'<small>VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+'</small>':''),money(r.purchase))+(r.expenses||[]).map(function(e){return row(esc(e.name),money(e.total));}).join('')+
+    h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.creditBuy?' (paid)':'')+(r.purchaseVat!=null?'<small>all bills: VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+(r.creditBuy?' · CREDIT PURCHASE THIS MONTH '+money(r.creditBuy):'')+'</small>':''),money(r.purchase))+(r.creditorTotal?row('CREDITORS PAYMENT<small>'+Object.keys(r.creditors||{}).map(function(k){return esc(k)+' '+money(r.creditors[k]);}).join(' · ')+'</small>',money(r.creditorTotal)):'')+(r.expenses||[]).map(function(e){var n=(e.parts||[]).length; return row(esc(e.name)+(n>1?' ('+n+'×)<small>'+e.parts.join(' + ')+'</small>':''),money(e.total));}).join('')+
       row('BANK COMMISSION',money(r.commission))+row('EXP TOTAL',money(r.expTotal),true)+'</div>';
     h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
       (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
       (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
+    if(r.suppliers && r.suppliers.length){ var stp=0; r.suppliers.forEach(function(o){ stp+=Number(o.balance)||0; });
+      h+='<div class="card list"><h3>SUPPLIERS — TO PAY <span class="ml">സപ്ലയർമാർക്ക് കൊടുക്കാനുള്ളത്</span></h3>'+r.suppliers.map(function(o){ return row(esc(o.name)+'<small>bought '+money(o.bought)+' · paid '+money(o.paid)+' (this month)</small>', money(o.balance)); }).join('')+row('TOTAL STILL TO PAY', money(stp), true)+'</div>'; }
     if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
     return h+(isLast?'':(S.role!=='OWNER'&&S.savings?savingsCard():kuriView())+yearGraph(r))+'<div class="card"><button class="btn gold" onclick="openPdf(this,\''+r.mk+'\')">FULL REPORT (PDF)'+(isLast?' · '+esc(r.title):'')+'</button></div>';
 }
@@ -932,9 +959,23 @@ function renameCat(){
   if(!confirm('Change "'+a+'" to "'+b+'" in all entries?')) return;
   call('renameCategory',{from:a,to:b}, function(r){ toast(r); refresh(); });
 }
-function sharePdf(btn){
+function sharePdf(btn, staff){
+  // Send the PDF FILE itself to WhatsApp (phone share menu). If the phone can't share files, fall back to a link.
+  var canFile = false;
+  try { canFile = !!(navigator.canShare && navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]})); } catch(e){}
+  if(!canFile) return sharePdfLink(btn, staff);
   pdfWait(btn);
-  call('pdfLink',{month:MONTH}, function(r){
+  call('pdfFile',{month:MONTH, staff:!!staff}, function(r){
+    var bin=atob(r.b64), arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    var file=new File([arr], r.name, {type:'application/pdf'});
+    var b=document.createElement('button'); b.className=btn.className; b.textContent='✅ PDF READY — TAP, then choose WhatsApp വാട്സ്ആപ്പ് തിരഞ്ഞെടുക്കുക';
+    b.onclick=function(){ navigator.share({files:[file], title:r.name}).catch(function(){}); };
+    btn.parentNode.replaceChild(b, btn);
+  }, {fail:function(){ btn.disabled=false; }});
+}
+function sharePdfLink(btn, staff){
+  pdfWait(btn);
+  call('pdfLink',{month:MONTH, staff:!!staff}, function(r){
     var text = encodeURIComponent('SPORTS HOUSE — Monthly report '+S.month.title+'\n'+r.url);
     var url='https://wa.me/?text='+text;
     if(btn) pdfReady(btn, url, '✅ PDF READY — TAP TO SEND ON WHATSAPP അയക്കാൻ തൊടുക'); else window.open(url,'_blank');
