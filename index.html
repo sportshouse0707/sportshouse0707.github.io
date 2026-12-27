@@ -238,7 +238,7 @@ function buildTabs(){
   var t = tabsFor(); if(!TAB || !t.some(function(x){return x[0]===TAB;})) TAB = t[0][0];
   $('tabs').innerHTML = t.map(function(x){ return '<button class="tab'+(x[0]===TAB?' on':'')+'" onclick="show(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
 }
-function show(t){ TAB=t; buildTabs(); $('main').innerHTML = (VIEWS[t]||function(){return '';})(); if(AFTER[t]) AFTER[t](); window.scrollTo(0,0); }
+function show(t){ TAB=t; buildTabs(); $('main').innerHTML = svWeekAlert() + (VIEWS[t]||function(){return '';})(); if(AFTER[t]) AFTER[t](); window.scrollTo(0,0); }
 
 function bankCard(){
   var b=S.bankNow; if(!b) return '';
@@ -808,6 +808,16 @@ function kuriInside(own){
   return '<div style="border-top:2px dashed var(--line);margin-top:14px;padding-top:10px">'+h+
     (own && S.chitty ? '<button class="btn small" style="margin-top:8px" onclick="svForm(\'IN\');$(\'svBox\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">KURI കിട്ടി ✓ → ADD TO SAVINGS</button>' : '')+'</div>';
 }
+function svWeekAlert(){
+  // Friday savings box: warn the admin and partners on every page when this week's box is not put yet
+  var v=S.savings, a=v&&v.weekAlert; if(!a || S.role!=='OWNER') return '';   // admin only
+  if(a.put>0 && !a.missing) return '';
+  var fri=a.from.slice(8)+'/'+a.from.slice(5,7), thu=a.to.slice(8)+'/'+a.to.slice(5,7);
+  return '<div class="card" style="background:#FFF3C4;border:2px solid #E0A800"><b>🔔 SAVINGS — WEEK '+a.week+'</b><br>'+
+    (a.put>0 ? '' : 'ഈ ആഴ്ചയിലെ സേവിങ്സ് ബോക്സ് ഇട്ടിട്ടില്ല (Friday '+fri+' – '+thu+').<br>This week\'s box is not put yet.')+
+    (a.missing>1 ? '<br><b>'+a.missing+' boxes behind</b> — '+a.missing+' ആഴ്ചയുടെ ബോക്സ് ബാക്കി' : '')+
+    '<br><small>Report → SAVINGS & KURI → tap the next box</small>'+'</div>';
+}
 function savingsBoxes(v, own){
   var b=v.boxes, pct=Math.round(b.saved/v.target*100), cells='';
   function ba(n){ return Math.round(((b.first||b.step)+b.step*(n-1))*100)/100; }
@@ -924,6 +934,9 @@ function reportBody(r, isLast){
     h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
       (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
       (r.openingStock!=null?row('OPENING STOCK',money(r.openingStock)):'')+(r.closingStock!=null?row('CLOSING STOCK',money(r.closingStock)):'')+'</div>';
+    var ow=(S.owed||[]).filter(function(o){ return Math.abs(Number(o.balance)||0)>0.005; });
+    if(ow.length && S.role!=='STAFF'){ var otp=0; ow.forEach(function(o){ otp+=Number(o.balance)||0; });
+      h+='<div class="card list"><h3>OWN MONEY — TO PAY BACK <span class="ml">സ്വന്തം പൈസ — തിരിച്ചുകൊടുക്കാനുള്ളത്</span></h3>'+ow.map(function(o){ return row(esc(o.name)+'<small>put in '+money(o.paid)+' · paid back '+money(o.back)+'</small>', money(o.balance)); }).join('')+(ow.length>1?row('TOTAL TO PAY BACK', money(otp), true):'')+'</div>'; }
     if(r.suppliers && r.suppliers.length){ var stp=0; r.suppliers.forEach(function(o){ stp+=Number(o.balance)||0; });
       h+='<div class="card list"><h3>SUPPLIERS — TO PAY <span class="ml">സപ്ലയർമാർക്ക് കൊടുക്കാനുള്ളത്</span></h3>'+r.suppliers.map(function(o){ return row(esc(o.name)+'<small>bought '+money(o.bought)+' · paid '+money(o.paid)+' (this month)</small>', money(o.balance)); }).join('')+row('TOTAL STILL TO PAY', money(stp), true)+'</div>'; }
     if(r.held && S.role!=='STAFF') h+='<div class="card drawer"><h3>WITHDRAWN — IN HAND <span class="ml" style="color:#C9D3E0">കയ്യിലുള്ളത്</span></h3><div class="kpi"><div><small>HELD, TO BE SHARED</small><b>'+money(r.held)+'</b></div></div></div>';
