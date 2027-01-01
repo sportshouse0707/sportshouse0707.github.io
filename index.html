@@ -420,7 +420,7 @@ var VIEWS = {
 };
 function ownerReport(){
   var m=S.month; if(!m) return '';
-  var r={hasReport:true, mk:m.mk, title:m.title, netSales:m.netSales, expTotal:m.expTotal, cash:m.cash, bank:m.bank, purchase:m.purchasePaid, creditBuy:m.creditBuy, creditorTotal:m.creditorTotal, creditors:m.creditors, purchaseVat:m.vat, purchaseNonVat:m.nonvat,
+  var r={hasReport:true, mk:m.mk, title:m.title, netSales:m.netSales, expTotal:m.expTotal, cash:m.cash, bank:m.bank, purchase:m.purchasePaid, purchasePay:m.purchasePay, credPay:m.credPay, creditBuy:m.creditBuy, creditorTotal:m.creditorTotal, creditors:m.creditors, purchaseVat:m.vat, purchaseNonVat:m.nonvat,
          expenses:(m.expenses||[]).filter(function(e){ return e.total; }), commission:m.commission, lastBalance:m.lastBalance, withdrawal:m.partnerTotal, distributed:m.distributed, balance:m.balance, year:m.year||[], suppliers:m.suppliers||[]};
   return reportBody(r, false);
 }
@@ -808,6 +808,14 @@ function kuriInside(own){
   return '<div style="border-top:2px dashed var(--line);margin-top:14px;padding-top:10px">'+h+
     (own && S.chitty ? '<button class="btn small" style="margin-top:8px" onclick="svForm(\'IN\');$(\'svBox\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">KURI കിട്ടി ✓ → ADD TO SAVINGS</button>' : '')+'</div>';
 }
+function payTag(p){
+  // small coloured line under an expense: how it was paid
+  if(!p || S.role==='STAFF') return ''; var t=[];   // admin + partners only
+  if(p.BANK) t.push('<span style="color:#1a56b0">🏦 BANK '+money(p.BANK)+'</span>');
+  if(p.CASH) t.push('<span style="color:#1e6b34">💵 CASH '+money(p.CASH)+'</span>');
+  if(p.OWN)  t.push('<span style="color:#9a5b00">👤 OWN '+money(p.OWN)+'</span>');
+  return t.length ? '<small style="display:block">'+t.join(' · ')+'</small>' : '';
+}
 function svWeekAlert(){
   // Friday savings box: warn the admin and partners on every page when this week's box is not put yet
   var v=S.savings, a=v&&v.weekAlert; if(!a || S.role!=='OWNER') return '';   // admin only
@@ -929,7 +937,7 @@ function reportBody(r, isLast){
     h+='<div class="card"><h3>'+esc(r.title)+' <span class="ml">മാസ റിപ്പോർട്ട്</span></h3><div class="kpi">'+
       '<div><small>NET SALES</small><b>'+money(r.netSales)+'</b></div><div><small>EXP TOTAL</small><b>'+money(r.expTotal)+'</b></div>'+
       '<div><small>CASH</small><b>'+money(r.cash)+'</b></div><div><small>BANK</small><b>'+money(r.bank)+'</b></div></div></div>';
-    h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.creditBuy?' (paid)':'')+(r.purchaseVat!=null?'<small>all bills: VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+(r.creditBuy?' · CREDIT PURCHASE THIS MONTH '+money(r.creditBuy):'')+'</small>':''),money(r.purchase))+(r.creditorTotal?row('CREDITORS PAYMENT<small>'+Object.keys(r.creditors||{}).map(function(k){return esc(k)+' '+money(r.creditors[k]);}).join(' · ')+'</small>',money(r.creditorTotal)):'')+(r.expenses||[]).map(function(e){var n=(e.parts||[]).length; return row(esc(e.name)+(n>1?' ('+n+'×)<small>'+e.parts.join(' + ')+'</small>':''),money(e.total));}).join('')+
+    h+='<div class="card list"><h3>EXPENSES</h3>'+row('PURCHASE'+(r.creditBuy?' (paid)':'')+(r.purchaseVat!=null?'<small>all bills: VAT '+money(r.purchaseVat)+' · NON VAT '+money(r.purchaseNonVat)+(r.creditBuy?' · CREDIT PURCHASE THIS MONTH '+money(r.creditBuy):'')+'</small>':'')+payTag(r.purchasePay),money(r.purchase))+(r.creditorTotal?row('CREDITORS PAYMENT<small>'+Object.keys(r.creditors||{}).map(function(k){return esc(k)+' '+money(r.creditors[k]);}).join(' · ')+'</small>'+payTag(r.credPay),money(r.creditorTotal)):'')+(r.expenses||[]).map(function(e){var n=(e.parts||[]).length; return row(esc(e.name)+(n>1?' ('+n+'×)<small>'+e.parts.join(' + ')+'</small>':'')+payTag(e.pay),money(e.total));}).join('')+
       row('BANK COMMISSION',money(r.commission))+row('EXP TOTAL',money(r.expTotal),true)+'</div>';
     h+='<div class="card list"><h3>BALANCE</h3>'+row('NET INCOME',money(r.netSales))+row('LAST MONTH BALANCE',money(r.lastBalance))+row('EXP TOTAL',money(r.expTotal))+
       (r.withdrawal?row('WITHDRAWAL'+(r.distributed>=r.withdrawal?' ✓ shared':' · not shared yet'),money(r.withdrawal)):'')+row('BALANCE',money(r.balance),true)+
